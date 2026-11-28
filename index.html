@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>aula F87 K-Key</title>
-  <meta name="description" content="aula F87 K-Key — AULA F87 PRO 13,308바이트 .bcf 프로파일을 브라우저에서 직접 편집해 4개 레이어(Default/FN1/FN2/Tap), 전체 USB HID, 조합키(Combo), 미디어키(Consumer)를 할당하는 오프라인 단일 파일 키 매퍼" />
+  <meta name="description" content="aula F87 K-Key — AULA F87 PRO 13,308바이트 .bcf 프로파일을 브라우저에서 직접 편집해 4개 레이어(Default/FN1/FN2/Tap), 전체 USB HID(0x00~0xFF), 조합키(Combo), 미디어/앱(Consumer), 16바이트 슬롯 직접 편집까지 지원하는 오프라인 단일 파일 키 매퍼" />
   <style>
     :root {
       --bg-canvas: #0d1014;
@@ -40,7 +40,6 @@
       --accent-rose-border: rgba(248, 113, 113, 0.42);
 
       --key-bg: #222731;
-      --key-bg-hover: #2b313e;
 
       --font-sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
       --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
@@ -162,13 +161,8 @@
       flex-shrink: 0;
     }
 
-    .file-pill.loaded .dot {
-      background: var(--accent-emerald);
-    }
-
-    .file-pill.demo .dot {
-      background: var(--accent-amber);
-    }
+    .file-pill.loaded .dot { background: var(--accent-emerald); }
+    .file-pill.demo .dot { background: var(--accent-amber); }
 
     .file-pill-name {
       font-family: var(--font-mono);
@@ -208,14 +202,8 @@
       border-color: rgba(255, 255, 255, 0.24);
     }
 
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-primary {
       background: #0284c7;
@@ -237,6 +225,17 @@
     .btn-emerald:hover:not(:disabled) {
       background: rgba(16, 185, 129, 0.26);
       border-color: var(--accent-emerald);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      border-color: var(--accent-amber-border);
+      color: #fde68a;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: var(--accent-amber);
     }
 
     .btn-danger {
@@ -261,23 +260,16 @@
       color: var(--text-primary);
     }
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    .btn-xs {
-      padding: 3px 8px;
-      font-size: 11px;
-    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; }
 
     /* Main Workspace */
     .workspace {
-      max-width: 1540px;
+      max-width: 1560px;
       margin: 0 auto;
       padding: 18px 24px 36px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 410px;
+      grid-template-columns: minmax(0, 1fr) 430px;
       gap: 20px;
       align-items: start;
     }
@@ -307,29 +299,10 @@
       border-color: var(--accent-cyan);
     }
 
-    .drop-banner-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .drop-banner-title {
-      font-weight: 600;
-      font-size: 13.5px;
-      color: var(--text-primary);
-    }
-
-    .drop-banner-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .drop-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .drop-banner-info { display: flex; flex-direction: column; gap: 2px; }
+    .drop-banner-title { font-weight: 600; font-size: 13.5px; color: var(--text-primary); }
+    .drop-banner-sub { font-size: 12px; color: var(--text-secondary); }
+    .drop-banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .demo-warning {
       display: none;
@@ -344,9 +317,7 @@
       font-size: 12.5px;
     }
 
-    .demo-warning.visible {
-      display: flex;
-    }
+    .demo-warning.visible { display: flex; }
 
     /* Layer Toolbar */
     .stage-toolbar {
@@ -382,9 +353,7 @@
       transition: background 0.14s ease, color 0.14s ease;
     }
 
-    .layer-tab:hover {
-      color: var(--text-primary);
-    }
+    .layer-tab:hover { color: var(--text-primary); }
 
     .layer-tab.active {
       background: var(--bg-elevated);
@@ -399,9 +368,7 @@
       font-weight: 500;
     }
 
-    .layer-tab.active .offset-tag {
-      color: var(--accent-cyan);
-    }
+    .layer-tab.active .offset-tag { color: var(--accent-cyan); }
 
     .layer-tab .count-badge {
       font-family: var(--font-mono);
@@ -413,9 +380,7 @@
       display: none;
     }
 
-    .layer-tab .count-badge.has-items {
-      display: inline-block;
-    }
+    .layer-tab .count-badge.has-items { display: inline-block; }
 
     .legend {
       display: flex;
@@ -426,11 +391,7 @@
       flex-wrap: wrap;
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
     .legend-swatch {
       width: 10px;
@@ -440,28 +401,10 @@
       background: var(--key-bg);
     }
 
-    .legend-swatch.raw-hid {
-      background: rgba(16, 185, 129, 0.28);
-      border-color: var(--accent-emerald);
-    }
-
-    .legend-swatch.combo {
-      background: rgba(56, 189, 248, 0.24);
-      border-color: var(--accent-cyan);
-    }
-
-    .legend-swatch.consumer {
-      background: rgba(251, 146, 60, 0.26);
-      border-color: var(--accent-orange);
-    }
-
-    .legend-swatch.modified {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-amber);
-      border: none;
-    }
+    .legend-swatch.raw-hid { background: rgba(16, 185, 129, 0.28); border-color: var(--accent-emerald); }
+    .legend-swatch.combo { background: rgba(56, 189, 248, 0.24); border-color: var(--accent-cyan); }
+    .legend-swatch.consumer { background: rgba(251, 146, 60, 0.26); border-color: var(--accent-orange); }
+    .legend-swatch.modified { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-amber); border: none; }
 
     /* Keyboard Chassis */
     .kb-chassis {
@@ -513,7 +456,6 @@
       user-select: none;
     }
 
-    /* Individual Keycap positioned by exact rect(x1,y1,x2,y2) */
     .keycap {
       position: absolute;
       display: flex;
@@ -530,7 +472,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
       color: var(--text-primary);
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       overflow: hidden;
       text-align: center;
     }
@@ -543,28 +485,19 @@
 
     .keycap:active {
       transform: translateY(0.18cqi);
-      box-shadow:
-        0 0.12cqi 0 #101319,
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0.12cqi 0 #101319, inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
     .keycap.is-empty {
       background: linear-gradient(180deg, #1a1e26 0%, #151820 100%);
       border-color: rgba(255, 255, 255, 0.06);
-      color: rgba(154, 165, 180, 0.48);
     }
 
-    .keycap.is-empty .keycap-label {
-      color: rgba(154, 165, 180, 0.48);
-    }
+    .keycap.is-empty .keycap-label { color: rgba(154, 165, 180, 0.46); }
 
     .keycap.is-raw-hid {
       background: linear-gradient(180deg, #15382c 0%, #0f2920 100%);
       border-color: rgba(52, 211, 153, 0.54);
-      box-shadow:
-        0 0.3cqi 0 #091a14,
-        0 0.45cqi 0.7cqi rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(52, 211, 153, 0.18);
     }
 
     .keycap.is-raw-hid:hover {
@@ -575,10 +508,6 @@
     .keycap.is-combo {
       background: linear-gradient(180deg, #123347 0%, #0d2534 100%);
       border-color: rgba(56, 189, 248, 0.56);
-      box-shadow:
-        0 0.3cqi 0 #081822,
-        0 0.45cqi 0.7cqi rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(56, 189, 248, 0.2);
     }
 
     .keycap.is-combo:hover {
@@ -589,10 +518,6 @@
     .keycap.is-consumer {
       background: linear-gradient(180deg, #3e2614 0%, #2d1b0e 100%);
       border-color: rgba(251, 146, 60, 0.58);
-      box-shadow:
-        0 0.3cqi 0 #1c1008,
-        0 0.45cqi 0.7cqi rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(251, 146, 60, 0.2);
     }
 
     .keycap.is-consumer:hover {
@@ -607,7 +532,7 @@
 
     .keycap.is-other {
       background: linear-gradient(180deg, #2e291d 0%, #221e15 100%);
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(245, 158, 11, 0.42);
     }
 
     .keycap.is-selected {
@@ -639,7 +564,7 @@
 
     .keycap-sub {
       display: none;
-      font-size: 0.96cqi;
+      font-size: 0.94cqi;
       font-weight: 700;
       line-height: 1.1;
       margin-top: 0.14cqi;
@@ -649,12 +574,9 @@
       white-space: nowrap;
     }
 
-    .keycap.has-badge .keycap-sub {
-      display: block;
-    }
-
+    .keycap.has-badge .keycap-sub { display: block; }
     .keycap.is-raw-hid .keycap-sub { color: #6ee7b7; }
-    .keycap.is-combo .keycap-sub { color: #7dd3fc; font-size: 0.86cqi; }
+    .keycap.is-combo .keycap-sub { color: #7dd3fc; font-size: 0.85cqi; }
     .keycap.is-consumer .keycap-sub { color: #fdba74; }
     .keycap.is-vk-override .keycap-sub { color: #cbd5e1; }
     .keycap.is-other .keycap-sub { color: #fcd34d; font-size: 0.82cqi; }
@@ -670,16 +592,10 @@
       display: none;
     }
 
-    .keycap.is-modified .keycap-mod-dot {
-      display: block;
-    }
+    .keycap.is-modified .keycap-mod-dot { display: block; }
 
     /* Summary & Guide below keyboard */
-    .bottom-strip {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .bottom-strip { display: grid; grid-template-columns: 1fr; gap: 12px; }
 
     .card {
       background: var(--bg-surface);
@@ -705,11 +621,7 @@
       margin: 0;
     }
 
-    .chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .summary-chip {
       display: inline-flex;
@@ -722,40 +634,16 @@
       color: #a7f3d0;
       font-size: 12px;
       cursor: pointer;
-      transition: background 0.12s ease;
+      transition: filter 0.12s ease;
     }
 
-    .summary-chip.combo {
-      background: var(--accent-cyan-dim);
-      border-color: var(--accent-cyan-border);
-      color: #bae6fd;
-    }
+    .summary-chip.combo { background: var(--accent-cyan-dim); border-color: var(--accent-cyan-border); color: #bae6fd; }
+    .summary-chip.consumer { background: var(--accent-orange-dim); border-color: var(--accent-orange-border); color: #fed7aa; }
+    .summary-chip:hover { filter: brightness(1.15); }
+    .summary-chip .k-name { font-weight: 700; color: var(--text-primary); }
+    .summary-chip .k-code { font-family: var(--font-mono); font-size: 11px; opacity: 0.85; }
 
-    .summary-chip.consumer {
-      background: var(--accent-orange-dim);
-      border-color: var(--accent-orange-border);
-      color: #fed7aa;
-    }
-
-    .summary-chip:hover {
-      filter: brightness(1.15);
-    }
-
-    .summary-chip .k-name {
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .summary-chip .k-code {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      opacity: 0.85;
-    }
-
-    .empty-hint {
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
+    .empty-hint { font-size: 12.5px; color: var(--text-muted); }
 
     .workflow-steps {
       display: grid;
@@ -789,18 +677,8 @@
       margin-top: 1px;
     }
 
-    .step-body {
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    .step-body strong {
-      color: var(--text-primary);
-      display: block;
-      margin-bottom: 2px;
-      font-size: 12.5px;
-    }
+    .step-body { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .step-body strong { color: var(--text-primary); display: block; margin-bottom: 2px; font-size: 12.5px; }
 
     /* Right Editor Panel */
     .editor-panel {
@@ -814,7 +692,7 @@
     }
 
     .editor-head {
-      padding: 14px 16px;
+      padding: 13px 16px;
       background: var(--bg-elevated);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
@@ -823,18 +701,8 @@
       gap: 10px;
     }
 
-    .selected-key-title {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .selected-key-title h2 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
+    .selected-key-title { display: flex; align-items: baseline; gap: 8px; }
+    .selected-key-title h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
 
     .key-id-badge {
       font-family: var(--font-mono);
@@ -867,41 +735,17 @@
       color: var(--text-secondary);
     }
 
-    .mode-badge.raw-hid {
-      background: var(--accent-emerald-dim);
-      border-color: var(--accent-emerald-border);
-      color: var(--accent-emerald);
-    }
-
-    .mode-badge.combo {
-      background: var(--accent-cyan-dim);
-      border-color: var(--accent-cyan-border);
-      color: var(--accent-cyan);
-    }
-
-    .mode-badge.consumer {
-      background: var(--accent-orange-dim);
-      border-color: var(--accent-orange-border);
-      color: var(--accent-orange);
-    }
-
-    .mode-badge.vk {
-      background: rgba(148, 163, 184, 0.14);
-      border-color: rgba(148, 163, 184, 0.35);
-      color: #cbd5e1;
-    }
-
-    .mode-badge.other {
-      background: var(--accent-amber-dim);
-      border-color: var(--accent-amber-border);
-      color: var(--accent-amber);
-    }
+    .mode-badge.raw-hid { background: var(--accent-emerald-dim); border-color: var(--accent-emerald-border); color: var(--accent-emerald); }
+    .mode-badge.combo { background: var(--accent-cyan-dim); border-color: var(--accent-cyan-border); color: var(--accent-cyan); }
+    .mode-badge.consumer { background: var(--accent-orange-dim); border-color: var(--accent-orange-border); color: var(--accent-orange); }
+    .mode-badge.vk { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+    .mode-badge.other { background: var(--accent-amber-dim); border-color: var(--accent-amber-border); color: var(--accent-amber); }
 
     .editor-body {
-      padding: 14px 16px 16px;
+      padding: 13px 16px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .editor-empty {
@@ -919,7 +763,7 @@
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .status-row {
@@ -930,83 +774,11 @@
       font-size: 12px;
     }
 
-    .status-label {
-      color: var(--text-muted);
-    }
-
-    .status-value {
-      font-family: var(--font-mono);
-      font-weight: 600;
-      color: var(--text-primary);
-      text-align: right;
-    }
-
-    .hex-dump-wrap {
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 7px;
-    }
-
-    .hex-dump-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      font-family: var(--font-mono);
-    }
-
-    .hex-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 3px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-    }
-
-    .hex-byte {
-      padding: 2.5px 0;
-      text-align: center;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-secondary);
-      border: 1px solid transparent;
-    }
-
-    .hex-byte.highlight-flag {
-      color: var(--accent-cyan);
-      background: var(--accent-cyan-dim);
-    }
-
-    .hex-byte.highlight-hid {
-      color: var(--accent-emerald);
-      background: var(--accent-emerald-dim);
-      font-weight: 700;
-    }
-
-    .hex-byte.highlight-mod {
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.22);
-      font-weight: 700;
-    }
-
-    .hex-byte.highlight-consumer {
-      color: var(--accent-orange);
-      background: var(--accent-orange-dim);
-      font-weight: 700;
-    }
-
-    .hex-byte.protected {
-      background: rgba(245, 158, 11, 0.08);
-      border-color: rgba(245, 158, 11, 0.25);
-      color: #fbbf24;
-    }
+    .status-label { color: var(--text-muted); }
+    .status-value { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); text-align: right; }
 
     /* Section Block */
-    .section-block {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .section-block { display: flex; flex-direction: column; gap: 7px; }
 
     .section-title {
       font-size: 11px;
@@ -1031,13 +803,13 @@
 
     /* Combo Modifier Checkboxes */
     .combo-box {
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       background: var(--bg-canvas);
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .combo-header {
@@ -1048,16 +820,8 @@
       font-size: 11px;
     }
 
-    .combo-mask-readout {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-muted);
-    }
-
-    .combo-mask-readout.active {
-      color: var(--accent-cyan);
-      font-weight: 700;
-    }
+    .combo-mask-readout { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+    .combo-mask-readout.active { color: var(--accent-cyan); font-weight: 700; }
 
     .mod-grid {
       display: grid;
@@ -1083,27 +847,10 @@
       transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
-    .mod-chip input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .mod-chip:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      color: var(--text-primary);
-    }
-
-    .mod-chip.checked {
-      background: var(--accent-cyan-dim);
-      border-color: var(--accent-cyan);
-      color: #bae6fd;
-    }
-
-    .mod-chip.disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
+    .mod-chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .mod-chip:hover { border-color: rgba(255, 255, 255, 0.22); color: var(--text-primary); }
+    .mod-chip.checked { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); color: #bae6fd; }
+    .mod-chip.disabled { opacity: 0.4; pointer-events: none; }
 
     /* HID Catalog Picker with Search & Category Tabs */
     .catalog-search {
@@ -1118,19 +865,10 @@
       transition: border-color 0.14s ease;
     }
 
-    .catalog-search:focus {
-      border-color: var(--accent-cyan);
-    }
+    .catalog-search:focus { border-color: var(--accent-cyan); }
+    .catalog-search::placeholder { color: var(--text-muted); }
 
-    .catalog-search::placeholder {
-      color: var(--text-muted);
-    }
-
-    .cat-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 
     .cat-tab {
       padding: 4px 8px;
@@ -1144,43 +882,23 @@
       transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
 
-    .cat-tab:hover {
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    .cat-tab.active {
-      background: var(--bg-elevated);
-      border-color: var(--accent-cyan-border);
-      color: var(--accent-cyan);
-    }
-
-    .cat-tab.media-tab.active {
-      border-color: var(--accent-orange-border);
-      color: var(--accent-orange);
-    }
+    .cat-tab:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .cat-tab.active { background: var(--bg-elevated); border-color: var(--accent-cyan-border); color: var(--accent-cyan); }
+    .cat-tab.media-tab.active { border-color: var(--accent-orange-border); color: var(--accent-orange); }
+    .cat-tab.fn1-tab.active { border-color: var(--accent-emerald-border); color: var(--accent-emerald); }
 
     .hid-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 5px;
-      max-height: 196px;
+      max-height: 205px;
       overflow-y: auto;
       padding: 2px 2px 2px 0;
     }
 
-    .hid-grid::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .hid-grid::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .hid-grid::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 99px;
-    }
+    .hid-grid::-webkit-scrollbar { width: 5px; }
+    .hid-grid::-webkit-scrollbar-track { background: transparent; }
+    .hid-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
 
     .hid-btn {
       display: flex;
@@ -1196,52 +914,24 @@
       min-width: 0;
     }
 
-    .hid-btn:hover:not(:disabled) {
-      background: #252d3a;
-      border-color: var(--accent-cyan-border);
-    }
+    .hid-btn:hover:not(:disabled) { background: #252d3a; border-color: var(--accent-cyan-border); }
+    .hid-btn:active:not(:disabled) { transform: translateY(1px); }
+    .hid-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
-    .hid-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
+    .hid-btn.korean-btn { border-color: var(--accent-emerald-border); background: rgba(16, 185, 129, 0.1); }
+    .hid-btn.korean-btn:hover:not(:disabled) { background: rgba(16, 185, 129, 0.2); border-color: var(--accent-emerald); }
 
-    .hid-btn:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
+    .hid-btn.media-btn { border-color: var(--accent-orange-border); background: rgba(251, 146, 60, 0.09); }
+    .hid-btn.media-btn:hover:not(:disabled) { background: rgba(251, 146, 60, 0.2); border-color: var(--accent-orange); }
 
-    .hid-btn.korean-btn {
-      border-color: var(--accent-emerald-border);
-      background: rgba(16, 185, 129, 0.1);
-    }
+    .hid-btn.fn1-preset-btn { border-color: rgba(56, 189, 248, 0.32); background: rgba(56, 189, 248, 0.07); }
+    .hid-btn.fn1-preset-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.16); border-color: var(--accent-cyan); }
 
-    .hid-btn.korean-btn:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--accent-emerald);
-    }
-
-    .hid-btn.media-btn {
-      border-color: var(--accent-orange-border);
-      background: rgba(251, 146, 60, 0.09);
-    }
-
-    .hid-btn.media-btn:hover:not(:disabled) {
-      background: rgba(251, 146, 60, 0.2);
-      border-color: var(--accent-orange);
-    }
-
-    .hid-btn.active-code {
-      background: var(--accent-emerald-dim);
-      border-color: var(--accent-emerald);
-    }
-
-    .hid-btn.media-btn.active-code {
-      background: var(--accent-orange-dim);
-      border-color: var(--accent-orange);
-    }
+    .hid-btn.active-code { background: var(--accent-emerald-dim); border-color: var(--accent-emerald); }
+    .hid-btn.media-btn.active-code { background: var(--accent-orange-dim); border-color: var(--accent-orange); }
 
     .hid-btn .hb-lbl {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-primary);
       max-width: 100%;
@@ -1252,18 +942,10 @@
 
     .hid-btn.korean-btn .hb-lbl { color: #a7f3d0; }
     .hid-btn.media-btn .hb-lbl { color: #fed7aa; }
-
-    .hid-btn .hb-hex {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      color: var(--text-muted);
-    }
+    .hid-btn .hb-hex { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
 
     /* Custom Hex Input */
-    .hex-input-row {
-      display: flex;
-      gap: 6px;
-    }
+    .hex-input-row { display: flex; gap: 6px; }
 
     .hex-input-wrap {
       position: relative;
@@ -1295,8 +977,106 @@
       outline: none;
     }
 
-    .hex-input:focus {
-      border-color: var(--accent-cyan);
+    .hex-input:focus { border-color: var(--accent-cyan); }
+
+    /* Raw 16-Byte Slot Viewer / Editor */
+    .raw-editor-box {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .raw-editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .lock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #fbbf24;
+      cursor: pointer;
+      user-select: none;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .lock-toggle input {
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+
+    .raw-byte-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .raw-byte-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .raw-byte-idx {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .raw-byte-idx.protected-idx {
+      color: #fbbf24;
+    }
+
+    .raw-byte-input {
+      width: 100%;
+      padding: 4px 2px;
+      text-align: center;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .raw-byte-input:focus { border-color: var(--accent-cyan); }
+    .raw-byte-input.highlight-flag { border-color: var(--accent-cyan-border); color: var(--accent-cyan); }
+    .raw-byte-input.highlight-hid { border-color: var(--accent-emerald-border); color: var(--accent-emerald); }
+    .raw-byte-input.highlight-mod { border-color: var(--accent-cyan); color: #7dd3fc; }
+    .raw-byte-input.highlight-consumer { border-color: var(--accent-orange-border); color: var(--accent-orange); }
+    .raw-byte-input.is-protected {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fbbf24;
+    }
+    .raw-byte-input:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .raw-editor-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .raw-editor-note {
+      font-size: 10.5px;
+      color: var(--text-muted);
     }
 
     .restore-row {
@@ -1307,9 +1087,7 @@
       border-top: 1px solid var(--border-subtle);
     }
 
-    .restore-row.has-clear {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
+    .restore-row.has-clear { grid-template-columns: 1fr 1fr 1fr; }
 
     /* Global Drag Overlay */
     .drag-overlay {
@@ -1324,9 +1102,7 @@
       padding: 24px;
     }
 
-    .drag-overlay.visible {
-      display: flex;
-    }
+    .drag-overlay.visible { display: flex; }
 
     .drag-overlay-box {
       padding: 40px 56px;
@@ -1336,17 +1112,8 @@
       text-align: center;
     }
 
-    .drag-overlay-box h3 {
-      margin: 0 0 6px;
-      font-size: 18px;
-      color: var(--text-primary);
-    }
-
-    .drag-overlay-box p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
+    .drag-overlay-box h3 { margin: 0 0 6px; font-size: 18px; color: var(--text-primary); }
+    .drag-overlay-box p { margin: 0; font-size: 13px; color: var(--text-secondary); }
 
     /* Toast */
     .toast-container {
@@ -1371,53 +1138,24 @@
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.18s ease, transform 0.18s ease;
-      max-width: 380px;
+      max-width: 390px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .toast.success {
-      border-color: var(--accent-emerald-border);
-      color: #a7f3d0;
-    }
-
-    .toast.error {
-      border-color: var(--accent-rose-border);
-      color: #fecaca;
-    }
-
-    .toast.warn {
-      border-color: var(--accent-amber-border);
-      color: #fde68a;
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { border-color: var(--accent-emerald-border); color: #a7f3d0; }
+    .toast.error { border-color: var(--accent-rose-border); color: #fecaca; }
+    .toast.warn { border-color: var(--accent-amber-border); color: #fde68a; }
 
     @media (max-width: 1180px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      .editor-panel {
-        position: static;
-      }
+      .workspace { grid-template-columns: 1fr; }
+      .editor-panel { position: static; }
     }
 
     @media (max-width: 720px) {
-      .topbar {
-        padding: 10px 14px;
-        flex-wrap: wrap;
-      }
-      .workspace {
-        padding: 14px;
-      }
-      .drop-banner {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .workflow-steps {
-        grid-template-columns: 1fr;
-      }
+      .topbar { padding: 10px 14px; flex-wrap: wrap; }
+      .workspace { padding: 14px; }
+      .drop-banner { flex-direction: column; align-items: flex-start; }
+      .workflow-steps { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1490,7 +1228,7 @@
           <span class="legend-item"><span class="legend-swatch"></span>VK</span>
           <span class="legend-item"><span class="legend-swatch raw-hid"></span>Raw HID</span>
           <span class="legend-item"><span class="legend-swatch combo"></span>조합키</span>
-          <span class="legend-item"><span class="legend-swatch consumer"></span>미디어</span>
+          <span class="legend-item"><span class="legend-swatch consumer"></span>미디어·앱</span>
           <span class="legend-item"><span class="legend-swatch modified"></span>변경됨</span>
         </div>
       </div>
@@ -1510,7 +1248,7 @@
       <div class="bottom-strip">
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">현재 레이어 커스텀 매핑 목록 (Raw HID / 조합키 / 미디어)</h3>
+            <h3 class="card-title">현재 레이어 커스텀 매핑 목록 (Raw HID / 조합키 / 미디어·앱)</h3>
             <span id="customSummaryCount" style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">0개</span>
           </div>
           <div id="customSummaryList" class="chip-list">
@@ -1523,14 +1261,14 @@
             <div class="step-num">1</div>
             <div class="step-body">
               <strong>Profile1.bcf 불러오기</strong>
-              Default / FN1 / FN2 / Tap 4개 레이어의 기존 매핑을 자동으로 판별해 표시합니다.
+              Default / FN1 / FN2 / Tap 4개 레이어와 FN1 기존 슬롯 패턴을 자동 추출합니다.
             </div>
           </div>
           <div class="workflow-step">
             <div class="step-num">2</div>
             <div class="step-body">
-              <strong>전체 HID · 조합키 · 미디어 할당</strong>
-              모디파이어 체크박스와 전체 HID 카탈로그로 단축키 및 미디어키를 즉시 주입합니다.
+              <strong>0x00~0xFF 전체 HID · 조합 · 미디어</strong>
+              모든 USB HID 코드, 계산기/메일/탐색기 등 확장 미디어, 16바이트 직접 편집까지 지원합니다.
             </div>
           </div>
           <div class="workflow-step">
@@ -1576,13 +1314,6 @@
             <span class="status-label">기본 VK (KB.ini)</span>
             <span id="edDefaultVk" class="status-value">--</span>
           </div>
-          <div class="hex-dump-wrap">
-            <div class="hex-dump-label">
-              <span>+0x00..+0x0B 슬롯 (+0x0A 조합 / +0x0B 미디어)</span>
-              <span style="color:#fbbf24;">+0x0C..+0x0F 보호</span>
-            </div>
-            <div id="edHexGrid" class="hex-grid"></div>
-          </div>
         </div>
 
         <!-- Combo Modifier Builder -->
@@ -1600,13 +1331,13 @@
           </div>
         </div>
 
-        <!-- Full HID Catalog & Media Picker -->
+        <!-- Full HID Catalog & Media & FN1 Profile & 0x00~0xFF Picker -->
         <div class="section-block">
           <div class="section-title">
-            <span>키 / 미디어 할당 (클릭 즉시 적용)</span>
+            <span>키 / 미디어 / 프로필 기존키 할당</span>
             <span id="catalogCountHint" class="hint">전체 카탈로그</span>
           </div>
-          <input id="catalogSearch" class="catalog-search" type="text" placeholder="키 이름 또는 16진수 코드 검색 (예: 한/영, F13, 볼륨, 0x90)..." autocomplete="off" spellcheck="false" />
+          <input id="catalogSearch" class="catalog-search" type="text" placeholder="이름 또는 16진수 검색 (예: 0x90, hangul, f13, vol, calc, mail)..." autocomplete="off" spellcheck="false" />
           <div id="catTabs" class="cat-tabs"></div>
           <div id="hidGrid" class="hid-grid"></div>
         </div>
@@ -1623,6 +1354,25 @@
               <input id="customHexInput" class="hex-input" type="text" maxlength="4" placeholder="90" autocomplete="off" spellcheck="false" aria-label="16진수 HID 코드" />
             </div>
             <button id="btnApplyHex" class="btn btn-emerald btn-sm" type="button">HID 적용</button>
+          </div>
+        </div>
+
+        <!-- Raw 16-Byte Slot Viewer & Direct Editor -->
+        <div class="section-block">
+          <div class="section-title">
+            <span>16바이트 슬롯 원본 뷰어 / 직접 편집</span>
+            <span class="hint">+0x00 ~ +0x0F</span>
+          </div>
+          <div class="raw-editor-box">
+            <div class="raw-editor-toolbar">
+              <label class="lock-toggle" title="체크 시 +0x0C..+0x0F 물리 매트릭스 바이트 수정 잠금">
+                <input id="chkLockMatrix" type="checkbox" checked />
+                <span>매트릭스 잠금 (+0x0C..+0x0F)</span>
+              </label>
+              <button id="btnApplyRawBytes" class="btn btn-amber btn-xs" type="button">16바이트 적용</button>
+            </div>
+            <div id="rawByteGrid" class="raw-byte-grid"></div>
+            <div class="raw-editor-note">기본적으로 +0x00..+0x0B만 편집 가능하며, +0x0C..+0x0F는 잠금 보호됩니다.</div>
           </div>
         </div>
 
@@ -1677,15 +1427,15 @@
       { bit: 0x80, name: "RWin",   short: "RW" }
     ];
 
-    // Full HID + Consumer Media Catalog
+    // Structured HID + Extended Consumer Media/App Catalog
     const HID_CATEGORIES = [
       {
         id: "korean_ext",
         label: "한글·F13+",
         type: "hid",
         items: [
-          { code: 0x90, label: "한/영", full: "한/영 (Lang1 / Hangul)", korean: true },
-          { code: 0x91, label: "한자", full: "한자 (Lang2 / Hanja)", korean: true },
+          { code: 0x90, label: "한/영", full: "한/영 (Hangul / Lang1)", korean: true, alias: "hangul lang1 korean" },
+          { code: 0x91, label: "한자", full: "한자 (Hanja / Lang2)", korean: true, alias: "hanja lang2 korean" },
           { code: 0x68, label: "F13", full: "F13" },
           { code: 0x69, label: "F14", full: "F14" },
           { code: 0x6A, label: "F15", full: "F15" },
@@ -1702,17 +1452,28 @@
       },
       {
         id: "media",
-        label: "미디어",
+        label: "미디어·앱",
         type: "consumer",
         items: [
-          { code: 0xE9, label: "볼륨+", full: "볼륨 올리기 (Volume Up)" },
-          { code: 0xEA, label: "볼륨-", full: "볼륨 내리기 (Volume Down)" },
-          { code: 0xE2, label: "음소거", full: "음소거 (Mute)" },
-          { code: 0xCD, label: "재생/정지", full: "재생/일시정지 (Play/Pause)" },
-          { code: 0xB5, label: "다음곡", full: "다음 트랙 (Next Track)" },
-          { code: 0xB6, label: "이전곡", full: "이전 트랙 (Prev Track)" },
-          { code: 0x6F, label: "밝기+", full: "화면 밝기 증가 (Brightness+)" },
-          { code: 0x70, label: "밝기-", full: "화면 밝기 감소 (Brightness-)" }
+          { code: 0x00E9, label: "볼륨+", full: "볼륨 올리기 (Volume Up)", alias: "vol volume up" },
+          { code: 0x00EA, label: "볼륨-", full: "볼륨 내리기 (Volume Down)", alias: "vol volume down" },
+          { code: 0x00E2, label: "음소거", full: "음소거 (Mute)", alias: "mute vol" },
+          { code: 0x00CD, label: "재생/정지", full: "재생/일시정지 (Play/Pause)", alias: "play pause media" },
+          { code: 0x00B5, label: "다음곡", full: "다음 트랙 (Next Track)", alias: "next track" },
+          { code: 0x00B6, label: "이전곡", full: "이전 트랙 (Prev Track)", alias: "prev previous track" },
+          { code: 0x00B7, label: "정지", full: "재생 정지 (Stop)", alias: "stop media" },
+          { code: 0x006F, label: "밝기+", full: "화면 밝기 증가 (Brightness+)", alias: "bright brightness" },
+          { code: 0x0070, label: "밝기-", full: "화면 밝기 감소 (Brightness-)", alias: "bright brightness" },
+          { code: 0x0192, label: "계산기", full: "계산기 (Calculator)", alias: "calc calculator" },
+          { code: 0x0194, label: "내컴퓨터", full: "내 컴퓨터 / 탐색기 (Explorer / My Computer)", alias: "explorer my computer pc file" },
+          { code: 0x018A, label: "이메일", full: "이메일 (Mail)", alias: "mail email" },
+          { code: 0x0183, label: "플레이어", full: "미디어 플레이어 (Media Select)", alias: "media player select" },
+          { code: 0x0223, label: "홈", full: "브라우저 홈 (Browser Home)", alias: "browser home web" },
+          { code: 0x022A, label: "즐겨찾기", full: "즐겨찾기 (Favorites / Bookmarks)", alias: "favorites bookmarks browser" },
+          { code: 0x0221, label: "검색", full: "브라우저 검색 (Browser Search)", alias: "browser search" },
+          { code: 0x0224, label: "뒤로", full: "브라우저 뒤로 (Browser Back)", alias: "browser back" },
+          { code: 0x0225, label: "앞으로", full: "브라우저 앞으로 (Browser Forward)", alias: "browser forward" },
+          { code: 0x0227, label: "새로고침", full: "브라우저 새로고침 (Browser Refresh)", alias: "browser refresh" }
         ]
       },
       {
@@ -1739,7 +1500,7 @@
           { code: 0x25, label: "8", full: "숫자 8" },
           { code: 0x26, label: "9", full: "숫자 9" },
           { code: 0x27, label: "0", full: "숫자 0" },
-          { code: 0x2D, label: "-", full: "기호 - (Minus)" },
+          { code: 0x2D, label: "-", full: "기호 - (Minus / Hyphen)" },
           { code: 0x2E, label: "=", full: "기호 = (Equal)" },
           { code: 0x2F, label: "[", full: "기호 [ (LBracket)" },
           { code: 0x30, label: "]", full: "기호 ] (RBracket)" },
@@ -1840,12 +1601,25 @@
           { code: 0x8A, label: "Henkan", full: "International4 (Henkan)" },
           { code: 0x8B, label: "Muhen", full: "International5 (Muhenkan)" }
         ]
+      },
+      {
+        id: "fn1_profile",
+        label: "프로필 기존키(FN1)",
+        type: "fn1_preset",
+        items: []
+      },
+      {
+        id: "all_hex",
+        label: "전체(0x00~FF)",
+        type: "hid",
+        items: []
       }
     ];
 
-    // Lookup maps for decoding loaded .bcf files
+    // Lookup maps
     const HID_SHORT_LABELS = {};
     const HID_FULL_NAMES = {};
+    const HID_ALIASES = {};
     const CONSUMER_SHORT_LABELS = {};
     const CONSUMER_FULL_NAMES = {};
 
@@ -1854,11 +1628,134 @@
         if (cat.type === "consumer") {
           CONSUMER_SHORT_LABELS[item.code] = item.label;
           CONSUMER_FULL_NAMES[item.code] = item.full;
-        } else {
+        } else if (cat.type === "hid") {
           HID_SHORT_LABELS[item.code] = item.label;
           HID_FULL_NAMES[item.code] = item.full;
+          if (item.alias) HID_ALIASES[item.code] = item.alias;
         }
       }
+    }
+
+    // Extra standard USB HID Usage Page 0x07 names for 0x00..0xFF completeness
+    const EXTRA_HID_07 = {
+      0x00: ["None", "No Event (0x00)"],
+      0x01: ["ErrOvf", "Keyboard ErrorRollOver"],
+      0x02: ["POSTFail", "Keyboard POSTFail"],
+      0x03: ["ErrUndef", "Keyboard ErrorUndefined"],
+      0x32: ["NonUS#", "Keyboard Non-US # and ~"],
+      0x66: ["Power", "Keyboard Power"],
+      0x67: ["KP=", "Keypad ="],
+      0x74: ["Execute", "Keyboard Execute"],
+      0x75: ["Help", "Keyboard Help"],
+      0x76: ["Menu", "Keyboard Menu"],
+      0x77: ["Select", "Keyboard Select"],
+      0x78: ["Stop", "Keyboard Stop"],
+      0x79: ["Again", "Keyboard Again"],
+      0x7A: ["Undo", "Keyboard Undo"],
+      0x7B: ["Cut", "Keyboard Cut"],
+      0x7C: ["Copy", "Keyboard Copy"],
+      0x7D: ["Paste", "Keyboard Paste"],
+      0x7E: ["Find", "Keyboard Find"],
+      0x7F: ["Mute", "Keyboard Mute"],
+      0x80: ["VolUp", "Keyboard Volume Up"],
+      0x81: ["VolDn", "Keyboard Volume Down"],
+      0x82: ["LockCaps", "Locking Caps Lock"],
+      0x83: ["LockNum", "Locking Num Lock"],
+      0x84: ["LockScr", "Locking Scroll Lock"],
+      0x85: ["KP,", "Keypad Comma"],
+      0x86: ["KP=", "Keypad Equal Sign (AS/400)"],
+      0x8C: ["Intl6", "Keyboard International6"],
+      0x8D: ["Intl7", "Keyboard International7"],
+      0x8E: ["Intl8", "Keyboard International8"],
+      0x8F: ["Intl9", "Keyboard International9"],
+      0x92: ["Lang3", "LANG3 (Katakana)"],
+      0x93: ["Lang4", "LANG4 (Hiragana)"],
+      0x94: ["Lang5", "LANG5 (Zenkaku/Hankaku)"],
+      0x95: ["Lang6", "LANG6"],
+      0x96: ["Lang7", "LANG7"],
+      0x97: ["Lang8", "LANG8"],
+      0x98: ["Lang9", "LANG9"],
+      0x99: ["AltErase", "Alternate Erase"],
+      0x9A: ["SysReq", "SysReq/Attention"],
+      0x9B: ["Cancel", "Keyboard Cancel"],
+      0x9C: ["Clear", "Keyboard Clear"],
+      0x9D: ["Prior", "Keyboard Prior"],
+      0x9E: ["Return", "Keyboard Return"],
+      0x9F: ["Sep", "Keyboard Separator"],
+      0xA0: ["Out", "Keyboard Out"],
+      0xA1: ["Oper", "Keyboard Oper"],
+      0xA2: ["ClrAgn", "Keyboard Clear/Again"],
+      0xA3: ["CrSel", "Keyboard CrSel/Props"],
+      0xA4: ["ExSel", "Keyboard ExSel"],
+      0xB0: ["KP00", "Keypad 00"],
+      0xB1: ["KP000", "Keypad 000"],
+      0xB2: ["ThouSep", "Thousands Separator"],
+      0xB3: ["DecSep", "Decimal Separator"],
+      0xB4: ["CurUnit", "Currency Unit"],
+      0xB5: ["CurSub", "Currency Sub-unit"],
+      0xB6: ["KP(", "Keypad ("],
+      0xB7: ["KP)", "Keypad )"],
+      0xB8: ["KP{", "Keypad {"],
+      0xB9: ["KP}", "Keypad }"],
+      0xBA: ["KPTab", "Keypad Tab"],
+      0xBB: ["KPBkSp", "Keypad Backspace"],
+      0xBC: ["KPA", "Keypad A"],
+      0xBD: ["KPB", "Keypad B"],
+      0xBE: ["KPC", "Keypad C"],
+      0xBF: ["KPD", "Keypad D"],
+      0xC0: ["KPE", "Keypad E"],
+      0xC1: ["KPF", "Keypad F"],
+      0xC2: ["KPXOR", "Keypad XOR"],
+      0xC3: ["KP^", "Keypad ^"],
+      0xC4: ["KP%", "Keypad %"],
+      0xC5: ["KP<", "Keypad <"],
+      0xC6: ["KP>", "Keypad >"],
+      0xC7: ["KP&", "Keypad &"],
+      0xC8: ["KP&&", "Keypad &&"],
+      0xC9: ["KP|", "Keypad |"],
+      0xCA: ["KP||", "Keypad ||"],
+      0xCB: ["KP:", "Keypad :"],
+      0xCC: ["KP#", "Keypad #"],
+      0xCD: ["KPSp", "Keypad Space"],
+      0xCE: ["KP@", "Keypad @"],
+      0xCF: ["KP!", "Keypad !"],
+      0xD0: ["KPMemSt", "Keypad Memory Store"],
+      0xD1: ["KPMemRc", "Keypad Memory Recall"],
+      0xD2: ["KPMemCl", "Keypad Memory Clear"],
+      0xD3: ["KPMemAd", "Keypad Memory Add"],
+      0xD4: ["KPMemSb", "Keypad Memory Subtract"],
+      0xD5: ["KPMemMl", "Keypad Memory Multiply"],
+      0xD6: ["KPMemDv", "Keypad Memory Divide"],
+      0xD7: ["KP+/-", "Keypad +/-"],
+      0xD8: ["KPClr", "Keypad Clear"],
+      0xD9: ["KPClrE", "Keypad Clear Entry"],
+      0xDA: ["KPBin", "Keypad Binary"],
+      0xDB: ["KPOct", "Keypad Octal"],
+      0xDC: ["KPDec", "Keypad Decimal"],
+      0xDD: ["KPHex", "Keypad Hexadecimal"]
+    };
+
+    // Populate the complete 0x00..0xFF category
+    const ALL_HEX_CAT = HID_CATEGORIES.find(c => c.id === "all_hex");
+    for (let code = 0x00; code <= 0xFF; code++) {
+      let label = HID_SHORT_LABELS[code];
+      let full = HID_FULL_NAMES[code];
+      if (!label && EXTRA_HID_07[code]) {
+        label = EXTRA_HID_07[code][0];
+        full = EXTRA_HID_07[code][1];
+      }
+      if (!label) {
+        const hx = code.toString(16).toUpperCase().padStart(2, "0");
+        label = `0x${hx}`;
+        full = `USB HID Usage 0x${hx}`;
+      }
+      ALL_HEX_CAT.items.push({
+        code,
+        label,
+        full,
+        korean: code === 0x90 || code === 0x91,
+        alias: HID_ALIASES[code] || ""
+      });
     }
 
     const VK_NAMES = {};
@@ -1877,7 +1774,8 @@
       selectedKeyId: "K29",
       activeCategory: "korean_ext",
       searchQuery: "",
-      comboModMask: 0x00
+      comboModMask: 0x00,
+      fn1Presets: []        // Extracted unique non-empty FN1 slot patterns from loaded .bcf
     };
 
     const keysById = new Map(KEYMAP_DATA.keys.map(k => [k.id, k]));
@@ -1921,7 +1819,6 @@
       editorBody: document.getElementById("editorBody"),
       edCurrentMapping: document.getElementById("edCurrentMapping"),
       edDefaultVk: document.getElementById("edDefaultVk"),
-      edHexGrid: document.getElementById("edHexGrid"),
       comboMaskReadout: document.getElementById("comboMaskReadout"),
       btnClearMods: document.getElementById("btnClearMods"),
       modGrid: document.getElementById("modGrid"),
@@ -1931,6 +1828,9 @@
       hidGrid: document.getElementById("hidGrid"),
       customHexInput: document.getElementById("customHexInput"),
       btnApplyHex: document.getElementById("btnApplyHex"),
+      chkLockMatrix: document.getElementById("chkLockMatrix"),
+      btnApplyRawBytes: document.getElementById("btnApplyRawBytes"),
+      rawByteGrid: document.getElementById("rawByteGrid"),
       restoreRow: document.getElementById("restoreRow"),
       btnRestoreDefault: document.getElementById("btnRestoreDefault"),
       btnClearSlot: document.getElementById("btnClearSlot"),
@@ -2001,7 +1901,7 @@
         code = 0;
       } else if (flag0 === 0x01 && slotType === 0x09 && extFlag === 0x02) {
         mode = "consumer";
-        code = slot[0x08];
+        code = slot[0x08] | (slot[0x09] << 8);
       } else if (flag0 === 0x01 && slotType === 0x09 && modBit !== 0x00) {
         mode = "combo";
         code = slot[0x08];
@@ -2025,6 +1925,63 @@
         matrixIndex: slot[0x0C],
         bytes: Array.from(slot)
       };
+    }
+
+    // Scan FN1 layer (0x0938~0x0EA7) of loaded .bcf and extract all unique non-empty slot patterns
+    function extractFn1Presets(buffer) {
+      const seen = new Map();
+      for (const k of KEYMAP_DATA.keys) {
+        const slot = readSlot(k, "fn1", buffer);
+        if (!slot || slot.mode === "empty") continue;
+        const payload = slot.bytes.slice(0, 12);
+        const sig = payload.map(b => hex2(b)).join("");
+        if (!seen.has(sig)) {
+          let label = "";
+          let full = "";
+          let hexSub = "";
+          if (slot.mode === "consumer") {
+            label = CONSUMER_SHORT_LABELS[slot.code] || `M:${hex4(slot.code)}`;
+            full = CONSUMER_FULL_NAMES[slot.code] || `Consumer 0x${hex4(slot.code)}`;
+            hexSub = `M:0x${hex4(slot.code)}`;
+          } else if (slot.mode === "combo") {
+            const keyLbl = HID_SHORT_LABELS[slot.code] || `0x${hex2(slot.code)}`;
+            label = `${formatModMask(slot.modMask, true)}+${keyLbl}`;
+            full = `FN1 조합키 ${formatModMask(slot.modMask, false)}+${keyLbl}`;
+            hexSub = `0x${hex2(slot.code)}`;
+          } else if (slot.mode === "raw_hid") {
+            label = HID_SHORT_LABELS[slot.code] || `0x${hex2(slot.code)}`;
+            full = HID_FULL_NAMES[slot.code] || `Raw HID 0x${hex2(slot.code)}`;
+            hexSub = `0x${hex2(slot.code)}`;
+          } else if (slot.mode === "vk") {
+            const vkName = VK_NAMES[slot.code] || `VK:${hex2(slot.code)}`;
+            const modPrefix = slot.modMask ? `${formatModMask(slot.modMask, true)}+` : "";
+            label = `${modPrefix}${vkName}`;
+            full = `FN1 VK ${modPrefix}0x${hex2(slot.code)} (${vkName})`;
+            hexSub = `VK:0x${hex2(slot.code)}`;
+          } else {
+            label = `T:${hex2(slot.typeByte)}/${hex2(slot.code)}`;
+            full = `FN1 슬롯 (${payload.map(b => hex2(b)).join(" ")})`;
+            hexSub = `T:0x${hex2(slot.typeByte)}`;
+          }
+          seen.set(sig, {
+            sig,
+            payload,
+            label,
+            full,
+            hexSub,
+            sourceKeys: [k.label]
+          });
+        } else {
+          seen.get(sig).sourceKeys.push(k.label);
+        }
+      }
+      const list = Array.from(seen.values()).map(p => ({
+        ...p,
+        full: `${p.full} [원본 FN1: ${p.sourceKeys.slice(0, 3).join(", ")}${p.sourceKeys.length > 3 ? "…" : ""}]`
+      }));
+      state.fn1Presets = list;
+      const fn1Cat = HID_CATEGORIES.find(c => c.id === "fn1_profile");
+      if (fn1Cat) fn1Cat.items = list;
     }
 
     function isSlotModified(keyObj, layer) {
@@ -2074,14 +2031,33 @@
 
     function setConsumerMedia(keyObj, layer, mediaCode) {
       if (!state.bcfData) return false;
-      if (!Number.isInteger(mediaCode) || mediaCode < 0x00 || mediaCode > 0xFF) return false;
+      if (!Number.isInteger(mediaCode) || mediaCode < 0x00 || mediaCode > 0xFFFF) return false;
       const off = slotOffset(keyObj, layer);
       zeroPayloadPreservingMatrix(off);
       state.bcfData[off + 0x00] = 0x01;
       state.bcfData[off + 0x03] = 0x09;
-      state.bcfData[off + 0x08] = mediaCode;
-      state.bcfData[off + 0x09] = 0x00;
+      state.bcfData[off + 0x08] = mediaCode & 0xFF;
+      state.bcfData[off + 0x09] = (mediaCode >> 8) & 0xFF;
       state.bcfData[off + 0x0B] = 0x02;
+      return true;
+    }
+
+    function applyRawPayload12(keyObj, layer, payload12) {
+      if (!state.bcfData || !Array.isArray(payload12) || payload12.length !== 12) return false;
+      const off = slotOffset(keyObj, layer);
+      for (let i = 0; i < 12; i++) {
+        state.bcfData[off + i] = payload12[i] & 0xFF;
+      }
+      return true;
+    }
+
+    function applyRawSlot16(keyObj, layer, bytes16, lockMatrix = true) {
+      if (!state.bcfData || !Array.isArray(bytes16) || bytes16.length !== 16) return false;
+      const off = slotOffset(keyObj, layer);
+      const limit = lockMatrix ? 12 : 16;
+      for (let i = 0; i < limit; i++) {
+        state.bcfData[off + i] = bytes16[i] & 0xFF;
+      }
       return true;
     }
 
@@ -2138,6 +2114,8 @@
       state.profileName = parseProfileName(bytes);
       state.isDemo = isDemo;
 
+      extractFn1Presets(state.bcfData);
+
       dom.dropBanner.style.display = "none";
       dom.demoWarning.classList.toggle("visible", isDemo);
       dom.btnDownload.disabled = false;
@@ -2147,7 +2125,7 @@
       } else if (isDemo) {
         showToast("샘플 미리보기 프로파일을 불러왔습니다.", "warn");
       } else {
-        showToast(`${fileName} 불러오기 완료 (${EXPECTED_BCF_SIZE.toLocaleString()}B)`, "success");
+        showToast(`${fileName} 불러오기 완료 · FN1 기존 패턴 ${state.fn1Presets.length}개 추출`, "success");
       }
 
       renderAll();
@@ -2185,6 +2163,24 @@
           buf[off + 0x0D] = k.matrix_index & 0xFF;
         }
       }
+      // Sample FN1 media presets in demo
+      const setDemoConsumer = (keyId, code) => {
+        const k = keysById.get(keyId);
+        const off = slotOffset(k, "fn1");
+        buf[off + 0x00] = 0x01;
+        buf[off + 0x03] = 0x09;
+        buf[off + 0x08] = code & 0xFF;
+        buf[off + 0x09] = (code >> 8) & 0xFF;
+        buf[off + 0x0B] = 0x02;
+      };
+      setDemoConsumer("K2", 0x006F);  // Brightness+
+      setDemoConsumer("K3", 0x0070);  // Brightness-
+      setDemoConsumer("K8", 0x00B6);  // Prev
+      setDemoConsumer("K9", 0x00CD);  // Play/Pause
+      setDemoConsumer("K10", 0x00B5); // Next
+      setDemoConsumer("K11", 0x00E2); // Mute
+      setDemoConsumer("K12", 0x00EA); // Vol-
+      setDemoConsumer("K13", 0x00E9); // Vol+
       return buf;
     }
 
@@ -2239,7 +2235,7 @@
       dom.kbBoard.appendChild(frag);
     }
 
-    // Build Combo Modifier checkboxes & Category tabs
+    // Build Combo Modifier checkboxes, Category tabs, and 16-byte editor cells
     function initEditorControls() {
       const modFrag = document.createDocumentFragment();
       for (const m of COMBO_MODIFIERS) {
@@ -2264,7 +2260,10 @@
       for (const cat of HID_CATEGORIES) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `cat-tab ${cat.type === "consumer" ? "media-tab" : ""}`;
+        let cls = "cat-tab";
+        if (cat.type === "consumer") cls += " media-tab";
+        if (cat.type === "fn1_preset") cls += " fn1-tab";
+        btn.className = cls;
         btn.dataset.catId = cat.id;
         btn.textContent = cat.label;
         btn.addEventListener("click", () => {
@@ -2278,6 +2277,28 @@
         tabFrag.appendChild(btn);
       }
       dom.catTabs.appendChild(tabFrag);
+
+      // 16-byte raw slot input grid
+      const byteFrag = document.createDocumentFragment();
+      for (let i = 0; i < 16; i++) {
+        const cell = document.createElement("div");
+        cell.className = "raw-byte-cell";
+        const idxLbl = document.createElement("span");
+        idxLbl.className = `raw-byte-idx ${i >= 12 ? "protected-idx" : ""}`;
+        idxLbl.textContent = `+${i.toString(16).toUpperCase()}`;
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 2;
+        inp.className = `raw-byte-input ${i >= 12 ? "is-protected" : ""}`;
+        inp.dataset.byteIdx = String(i);
+        inp.autocomplete = "off";
+        inp.spellcheck = false;
+        inp.title = i >= 12 ? `+0x0${i.toString(16).toUpperCase()} 매트릭스 인덱스 (보호)` : `+0x0${i.toString(16).toUpperCase()}`;
+        cell.append(idxLbl, inp);
+        byteFrag.appendChild(cell);
+      }
+      dom.rawByteGrid.appendChild(byteFrag);
     }
 
     function applyHidItemToSelected(code, isConsumer = false) {
@@ -2291,14 +2312,14 @@
 
       if (isConsumer) {
         if (setConsumerMedia(keyObj, state.activeLayer, code)) {
-          const label = CONSUMER_SHORT_LABELS[code] || `0x${hex2(code)}`;
-          showToast(`[${layerName}] ${keyObj.label} → 미디어 ${label} (0x${hex2(code)}, +0x0B=0x02)`, "success");
+          const label = CONSUMER_SHORT_LABELS[code] || `0x${hex4(code)}`;
+          showToast(`[${layerName}] ${keyObj.label} → 미디어/앱 ${label} (0x${hex4(code)}, +0x0B=0x02)`, "success");
           renderAll();
         }
       } else {
         const modMask = state.comboModMask;
         if (setRawHidOrCombo(keyObj, state.activeLayer, code, modMask)) {
-          const label = HID_SHORT_LABELS[code] || `0x${hex2(code)}`;
+          const label = HID_SHORT_LABELS[code] || (EXTRA_HID_07[code] ? EXTRA_HID_07[code][0] : `0x${hex2(code)}`);
           if (modMask !== 0) {
             const modStr = formatModMask(modMask, false);
             showToast(`[${layerName}] ${keyObj.label} → 조합키 ${modStr}+${label} (0x${hex2(code)}, +0x0A=0x${hex2(modMask)})`, "success");
@@ -2307,6 +2328,20 @@
           }
           renderAll();
         }
+      }
+    }
+
+    function applyFn1PresetToSelected(preset) {
+      if (!state.bcfData) {
+        showToast("먼저 Profile1.bcf 파일을 불러와주세요.", "warn");
+        return;
+      }
+      const keyObj = keysById.get(state.selectedKeyId);
+      if (!keyObj) return;
+      const layerName = LAYER_META[state.activeLayer].name;
+      if (applyRawPayload12(keyObj, state.activeLayer, preset.payload)) {
+        showToast(`[${layerName}] ${keyObj.label} → FN1 기존 패턴 '${preset.label}' 적용`, "success");
+        renderAll();
       }
     }
 
@@ -2358,19 +2393,19 @@
       if (!slot) return { cls: "", badge: "", title: `${keyObj.label} (${keyObj.id})` };
 
       if (slot.mode === "consumer") {
-        const lbl = CONSUMER_SHORT_LABELS[slot.code] || `M:${hex2(slot.code)}`;
-        const full = CONSUMER_FULL_NAMES[slot.code] || `Consumer 0x${hex2(slot.code)}`;
+        const lbl = CONSUMER_SHORT_LABELS[slot.code] || `M:${hex4(slot.code)}`;
+        const full = CONSUMER_FULL_NAMES[slot.code] || `Consumer 0x${hex4(slot.code)}`;
         return {
           cls: "is-consumer has-badge",
           badge: lbl,
-          title: `${keyObj.label} (${keyObj.id}) → 미디어 ${full} (0x${hex2(slot.code)})`
+          title: `${keyObj.label} (${keyObj.id}) → 미디어/앱 ${full} (0x${hex4(slot.code)})`
         };
       }
 
       if (slot.mode === "combo") {
         const modShort = formatModMask(slot.modMask, true);
         const modFull = formatModMask(slot.modMask, false);
-        const keyLbl = HID_SHORT_LABELS[slot.code] || `0x${hex2(slot.code)}`;
+        const keyLbl = HID_SHORT_LABELS[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][0] : `0x${hex2(slot.code)}`);
         return {
           cls: "is-combo has-badge",
           badge: `${modShort}+${keyLbl}`,
@@ -2379,8 +2414,8 @@
       }
 
       if (slot.mode === "raw_hid") {
-        const lbl = HID_SHORT_LABELS[slot.code] || `0x${hex2(slot.code)}`;
-        const full = HID_FULL_NAMES[slot.code] || lbl;
+        const lbl = HID_SHORT_LABELS[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][0] : `0x${hex2(slot.code)}`);
+        const full = HID_FULL_NAMES[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][1] : lbl);
         return {
           cls: "is-raw-hid has-badge",
           badge: lbl,
@@ -2446,13 +2481,14 @@
       if (!state.bcfData) {
         dom.customSummaryList.innerHTML = `<span class="empty-hint">.bcf 파일을 불러오면 현재 레이어의 커스텀 매핑(0x09) 키가 여기에 표시됩니다.</span>`;
       } else if (customEntries.length === 0) {
-        dom.customSummaryList.innerHTML = `<span class="empty-hint">현재 레이어(${LAYER_META[state.activeLayer].name})에 할당된 Raw HID / 조합키 / 미디어키가 없습니다.</span>`;
+        dom.customSummaryList.innerHTML = `<span class="empty-hint">현재 레이어(${LAYER_META[state.activeLayer].name})에 할당된 Raw HID / 조합키 / 미디어·앱 키가 없습니다.</span>`;
       } else {
         for (const item of customEntries) {
           const chip = document.createElement("button");
           chip.type = "button";
           chip.className = `summary-chip ${item.slot.mode === "combo" ? "combo" : item.slot.mode === "consumer" ? "consumer" : ""}`;
-          chip.innerHTML = `<span class="k-name">${item.keyObj.label}</span><span>→ ${item.badge}</span><span class="k-code">0x${hex2(item.slot.code)}</span>`;
+          const codeTxt = item.slot.mode === "consumer" ? `0x${hex4(item.slot.code)}` : `0x${hex2(item.slot.code)}`;
+          chip.innerHTML = `<span class="k-name">${item.keyObj.label}</span><span>→ ${item.badge}</span><span class="k-code">${codeTxt}</span>`;
           chip.addEventListener("click", () => {
             state.selectedKeyId = item.keyObj.id;
             renderAll();
@@ -2491,37 +2527,53 @@
       const keyObj = keysById.get(state.selectedKeyId);
       const slot = keyObj ? readSlot(keyObj, state.activeLayer) : null;
 
-      // Update category tabs active state
       const tabs = dom.catTabs.querySelectorAll(".cat-tab");
       tabs.forEach(t => {
         t.classList.toggle("active", !query && t.dataset.catId === state.activeCategory);
+        if (t.dataset.catId === "fn1_profile") {
+          t.textContent = `프로필 기존키(FN1${state.fn1Presets.length ? `·${state.fn1Presets.length}` : ""})`;
+        }
       });
 
       let itemsToRender = [];
       if (query) {
+        const qClean = query.replace(/^0x/i, "");
+        // Search across consumer media, fn1 presets, and full 0x00..0xFF HID range
         for (const cat of HID_CATEGORIES) {
+          if (cat.id !== "media" && cat.id !== "fn1_profile" && cat.id !== "all_hex") continue;
           for (const item of cat.items) {
-            const hexStr = `0x${hex2(item.code)}`.toLowerCase();
-            if (
-              item.label.toLowerCase().includes(query) ||
-              item.full.toLowerCase().includes(query) ||
-              hexStr.includes(query) ||
-              hex2(item.code).toLowerCase().includes(query)
-            ) {
-              itemsToRender.push({ ...item, isConsumer: cat.type === "consumer" });
+            if (cat.type === "fn1_preset") {
+              if (
+                item.label.toLowerCase().includes(query) ||
+                item.full.toLowerCase().includes(query) ||
+                item.hexSub.toLowerCase().includes(query)
+              ) {
+                itemsToRender.push({ ...item, itemType: "fn1_preset" });
+              }
+            } else {
+              const codeHex = cat.type === "consumer" ? hex4(item.code).toLowerCase() : hex2(item.code).toLowerCase();
+              const hexStr = `0x${codeHex}`;
+              const hay = `${item.label} ${item.full} ${item.alias || ""} ${hexStr} ${codeHex}`.toLowerCase();
+              if (hay.includes(query) || (qClean && codeHex.includes(qClean))) {
+                itemsToRender.push({ ...item, itemType: cat.type });
+              }
             }
           }
         }
         dom.catalogCountHint.textContent = `검색 결과 ${itemsToRender.length}개`;
       } else {
         const cat = HID_CATEGORIES.find(c => c.id === state.activeCategory) || HID_CATEGORIES[0];
-        itemsToRender = cat.items.map(item => ({ ...item, isConsumer: cat.type === "consumer" }));
+        itemsToRender = cat.items.map(item => ({ ...item, itemType: cat.type }));
         dom.catalogCountHint.textContent = `${cat.label} (${itemsToRender.length}개)`;
       }
 
       dom.hidGrid.innerHTML = "";
       if (itemsToRender.length === 0) {
-        dom.hidGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-muted);font-size:12px;">일치하는 키가 없습니다.</div>`;
+        if (!query && state.activeCategory === "fn1_profile") {
+          dom.hidGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-muted);font-size:12px;">.bcf 파일을 불러오면 FN1 레이어에 들어 있던 기존 키/패턴이 여기에 자동으로 표시됩니다.</div>`;
+        } else {
+          dom.hidGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-muted);font-size:12px;">일치하는 키가 없습니다.</div>`;
+        }
         return;
       }
 
@@ -2531,22 +2583,58 @@
         btn.type = "button";
         let cls = "hid-btn";
         if (item.korean) cls += " korean-btn";
-        if (item.isConsumer) cls += " media-btn";
+        if (item.itemType === "consumer") cls += " media-btn";
+        if (item.itemType === "fn1_preset") cls += " fn1-preset-btn";
 
         const isCurrent = slot && (
-          (item.isConsumer && slot.mode === "consumer" && slot.code === item.code) ||
-          (!item.isConsumer && (slot.mode === "raw_hid" || slot.mode === "combo") && slot.code === item.code)
+          (item.itemType === "consumer" && slot.mode === "consumer" && slot.code === item.code) ||
+          (item.itemType === "hid" && (slot.mode === "raw_hid" || slot.mode === "combo") && slot.code === item.code) ||
+          (item.itemType === "fn1_preset" && slot.bytes.slice(0, 12).map(b => hex2(b)).join("") === item.sig)
         );
         if (isCurrent) cls += " active-code";
 
         btn.className = cls;
         btn.disabled = !hasFile;
-        btn.title = `${item.full} (0x${hex2(item.code)})`;
-        btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">0x${hex2(item.code)}</span>`;
-        btn.addEventListener("click", () => applyHidItemToSelected(item.code, item.isConsumer));
+        if (item.itemType === "fn1_preset") {
+          btn.title = item.full;
+          btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">${item.hexSub}</span>`;
+          btn.addEventListener("click", () => applyFn1PresetToSelected(item));
+        } else if (item.itemType === "consumer") {
+          const codeTxt = item.code > 0xFF ? `0x${hex4(item.code)}` : `0x${hex2(item.code)}`;
+          btn.title = `${item.full} (${codeTxt})`;
+          btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">${codeTxt}</span>`;
+          btn.addEventListener("click", () => applyHidItemToSelected(item.code, true));
+        } else {
+          btn.title = `${item.full} (0x${hex2(item.code)})`;
+          btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">0x${hex2(item.code)}</span>`;
+          btn.addEventListener("click", () => applyHidItemToSelected(item.code, false));
+        }
         frag.appendChild(btn);
       }
       dom.hidGrid.appendChild(frag);
+    }
+
+    function renderRawByteEditor(slot, hasFile) {
+      const lockMatrix = dom.chkLockMatrix.checked;
+      const inputs = dom.rawByteGrid.querySelectorAll(".raw-byte-input");
+      dom.btnApplyRawBytes.disabled = !hasFile || !slot;
+      dom.chkLockMatrix.disabled = !hasFile || !slot;
+
+      inputs.forEach(inp => {
+        const i = Number(inp.dataset.byteIdx);
+        let cls = "raw-byte-input";
+        if (i >= 12) cls += " is-protected";
+        else if (slot) {
+          if (slot.mode === "consumer" && (i === 0x08 || i === 0x09 || i === 0x0B)) cls += " highlight-consumer";
+          else if (slot.mode === "combo" && i === 0x0A) cls += " highlight-mod";
+          else if ((slot.mode === "raw_hid" || slot.mode === "combo") && i === 0x08) cls += " highlight-hid";
+          else if ((slot.mode === "raw_hid" || slot.mode === "combo" || slot.mode === "consumer") && (i === 0x00 || i === 0x03)) cls += " highlight-flag";
+          else if (slot.mode === "vk" && (i === 0x03 || i === 0x04 || i === 0x05 || i === 0x07)) cls += " highlight-flag";
+        }
+        inp.className = cls;
+        inp.value = slot ? hex2(slot.bytes[i]) : "--";
+        inp.disabled = !hasFile || !slot || (i >= 12 && lockMatrix);
+      });
     }
 
     function renderEditor() {
@@ -2588,32 +2676,30 @@
 
       renderComboBox();
       renderCatalog();
+      renderRawByteEditor(slot, hasFile);
 
       if (!slot) {
         dom.edModeBadge.className = "mode-badge";
         dom.edModeBadge.textContent = "파일 미로드";
         dom.edCurrentMapping.textContent = ".bcf 파일을 불러오면 표시됩니다";
-        dom.edHexGrid.innerHTML = Array.from({ length: 16 }, (_, i) =>
-          `<span class="hex-byte ${i >= 12 ? "protected" : ""}">--</span>`
-        ).join("");
         return;
       }
 
       if (slot.mode === "consumer") {
         dom.edModeBadge.className = "mode-badge consumer";
-        dom.edModeBadge.textContent = "미디어 (0x0B=02)";
-        const name = CONSUMER_FULL_NAMES[slot.code] || `Consumer 0x${hex2(slot.code)}`;
-        dom.edCurrentMapping.textContent = `0x${hex2(slot.code)} · ${name}`;
+        dom.edModeBadge.textContent = "미디어·앱 (0x0B=02)";
+        const name = CONSUMER_FULL_NAMES[slot.code] || `Consumer 0x${hex4(slot.code)}`;
+        dom.edCurrentMapping.textContent = `0x${hex4(slot.code)} · ${name}`;
       } else if (slot.mode === "combo") {
         dom.edModeBadge.className = "mode-badge combo";
         dom.edModeBadge.textContent = "조합키 (Combo)";
-        const keyName = HID_SHORT_LABELS[slot.code] || `0x${hex2(slot.code)}`;
+        const keyName = HID_SHORT_LABELS[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][0] : `0x${hex2(slot.code)}`);
         const modName = formatModMask(slot.modMask, false);
         dom.edCurrentMapping.textContent = `${modName} + ${keyName} (0x${hex2(slot.code)})`;
       } else if (slot.mode === "raw_hid") {
         dom.edModeBadge.className = "mode-badge raw-hid";
         dom.edModeBadge.textContent = "Raw HID (0x09)";
-        const fullName = HID_FULL_NAMES[slot.code] || HID_SHORT_LABELS[slot.code] || "Custom HID";
+        const fullName = HID_FULL_NAMES[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][1] : `HID 0x${hex2(slot.code)}`);
         dom.edCurrentMapping.textContent = `0x${hex2(slot.code)} · ${fullName}`;
       } else if (slot.mode === "vk") {
         dom.edModeBadge.className = "mode-badge vk";
@@ -2630,18 +2716,6 @@
         dom.edModeBadge.textContent = `기타 (0x${hex2(slot.typeByte)})`;
         dom.edCurrentMapping.textContent = `Type 0x${hex2(slot.typeByte)} / Data 0x${hex2(slot.code)}`;
       }
-
-      // Render 16-byte slot inspector
-      dom.edHexGrid.innerHTML = slot.bytes.map((b, i) => {
-        let cls = "hex-byte";
-        if (i >= 0x0C) cls += " protected";
-        else if (slot.mode === "consumer" && (i === 0x08 || i === 0x0B)) cls += " highlight-consumer";
-        else if (slot.mode === "combo" && i === 0x0A) cls += " highlight-mod";
-        else if ((slot.mode === "raw_hid" || slot.mode === "combo") && i === 0x08) cls += " highlight-hid";
-        else if ((slot.mode === "raw_hid" || slot.mode === "combo" || slot.mode === "consumer") && (i === 0x00 || i === 0x03)) cls += " highlight-flag";
-        else if (slot.mode === "vk" && (i === 0x03 || i === 0x04 || i === 0x05 || i === 0x07)) cls += " highlight-flag";
-        return `<span class="${cls}" title="+0x${hex2(i)}">${hex2(b)}</span>`;
-      }).join("");
     }
 
     function renderAll() {
@@ -2688,7 +2762,7 @@
       renderCatalog();
     });
 
-    // Custom Hex Apply (respects Combo Modifier checkboxes)
+    // Custom Hex Apply
     function applyCustomHexInput() {
       const raw = dom.customHexInput.value.trim().replace(/^0x/i, "");
       if (!/^[0-9a-fA-F]{1,2}$/.test(raw)) {
@@ -2704,6 +2778,36 @@
     dom.btnApplyHex.addEventListener("click", applyCustomHexInput);
     dom.customHexInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") applyCustomHexInput();
+    });
+
+    // Raw 16-Byte Direct Editor
+    dom.chkLockMatrix.addEventListener("change", () => {
+      const keyObj = keysById.get(state.selectedKeyId);
+      const slot = keyObj ? readSlot(keyObj, state.activeLayer) : null;
+      renderRawByteEditor(slot, Boolean(state.bcfData));
+      if (!dom.chkLockMatrix.checked) {
+        showToast("주의: +0x0C..+0x0F 매트릭스 인덱스 잠금이 해제되었습니다.", "warn");
+      }
+    });
+
+    dom.btnApplyRawBytes.addEventListener("click", () => {
+      const keyObj = keysById.get(state.selectedKeyId);
+      if (!keyObj || !state.bcfData) return;
+      const inputs = dom.rawByteGrid.querySelectorAll(".raw-byte-input");
+      const parsed = [];
+      for (const inp of inputs) {
+        const val = inp.value.trim();
+        if (!/^[0-9a-fA-F]{1,2}$/.test(val)) {
+          showToast(`바이트 +0x${hex2(Number(inp.dataset.byteIdx))} 값이 올바른 16진수가 아닙니다.`, "error");
+          inp.focus();
+          return;
+        }
+        parsed.push(parseInt(val, 16));
+      }
+      const lockMatrix = dom.chkLockMatrix.checked;
+      applyRawSlot16(keyObj, state.activeLayer, parsed, lockMatrix);
+      showToast(`[${LAYER_META[state.activeLayer].name}] ${keyObj.label} · 16바이트 슬롯 직접 적용 완료`, "success");
+      renderAll();
     });
 
     // Restore Default VK
