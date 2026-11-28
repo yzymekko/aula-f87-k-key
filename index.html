@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>aula F87 K-Key</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312161d'/%3E%3Crect x='6' y='6' width='52' height='52' rx='11' fill='%231c2330' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Crect x='12' y='10' width='40' height='38' rx='7' fill='%23273040'/%3E%3Cpath d='M22 19v20h4.5v-8.2l7.8 8.2H40l-9.2-9.5L39.5 19h-5.6l-7.4 8.2V19H22z' fill='%2338bdf8'/%3E%3Ccircle cx='49' cy='15' r='3' fill='%2334d399'/%3E%3C/svg%3E" />
   <meta name="description" content="aula F87 K-Key — AULA F87 PRO 13,308바이트 .bcf 프로파일을 브라우저에서 직접 편집해 4개 레이어(Default/FN1/FN2/Tap), 전체 USB HID(0x00~0xFF), 조합키(Combo), 미디어/앱(Consumer), 16바이트 슬롯 직접 편집까지 지원하는 오프라인 단일 파일 키 매퍼" />
   <style>
     :root {
@@ -1162,7 +1163,14 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">K-Key</div>
+      <div class="brand-mark" aria-hidden="true" style="padding:0;width:36px;min-width:36px;height:36px;">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="52" height="52" rx="11" fill="#1c2330" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="12" y="10" width="40" height="38" rx="7" fill="#273040"/>
+          <path d="M22 19v20h4.5v-8.2l7.8 8.2H40l-9.2-9.5L39.5 19h-5.6l-7.4 8.2V19H22z" fill="#38bdf8"/>
+          <circle cx="49" cy="15" r="3.5" fill="#34d399"/>
+        </svg>
+      </div>
       <div class="brand-text">
         <h1>aula F87 K-Key</h1>
         <p>AULA F87 PRO · 4-Layer .bcf Key Mapper · 13,308B</p>
@@ -1911,8 +1919,15 @@
           mode = "raw_hid";
           code = slot[0x08];
         }
+      } else if (flag0 === 0x01 && slotType === 0x09 && extFlag === 0x07) {
+        mode = "fw_special";
+        code = slot[0x08];
+        modMask = modBit;
+      } else if (flag0 === 0x01 && slotType === 0x09 && extFlag === 0x08) {
+        mode = "led_sys";
+        code = slot[0x08];
+        modMask = modBit;
       } else if (flag0 === 0x01 && slotType === 0x09) {
-        // Hardware / RGB / BT / OS-mode / WinLock function (+0x0B != 0x00, 0x02 or +0x09 != 0x00)
         mode = "hw_fn";
         code = slot[0x08];
         modMask = modBit;
@@ -1933,6 +1948,20 @@
         bytes: Array.from(slot)
       };
     }
+
+    const FW_SPECIAL_07 = {
+      0x04: { short: "초기화", full: "펌웨어 초기화(Reset)" },
+      0x05: { short: "BT 1",   full: "BT 1 (블루투스 1)" },
+      0x06: { short: "BT 2",   full: "BT 2 (블루투스 2)" },
+      0x07: { short: "BT 3",   full: "BT 3 (블루투스 3)" },
+      0x08: { short: "2.4G",   full: "2.4G 모드" },
+      0x0A: { short: "배터리", full: "배터리 잔량 확인" },
+      0x0C: { short: "측면LED", full: "측면 LED 모드" },
+      0x18: { short: "Win",    full: "Windows 모드" },
+      0x19: { short: "Android", full: "Android 모드" },
+      0x1A: { short: "Mac",    full: "Mac 모드" },
+      0x1B: { short: "iOS",    full: "iOS 모드" }
+    };
 
     // Scan FN1 layer (0x0938~0x0EA7) of loaded .bcf and extract all unique non-empty slot patterns
     function extractFn1Presets(buffer) {
@@ -1965,6 +1994,15 @@
             label = `${modPrefix}${vkName}`;
             full = `FN1 VK ${modPrefix}0x${hex2(slot.code)} (${vkName})`;
             hexSub = `VK:0x${hex2(slot.code)}`;
+          } else if (slot.mode === "fw_special") {
+            const fw = FW_SPECIAL_07[slot.code];
+            label = fw ? fw.short : `FW:0x${hex2(slot.code)}`;
+            full = fw ? `FW 특수: ${fw.full}` : `FW 특수(0x${hex2(slot.code)})`;
+            hexSub = `0x07:${hex2(slot.code)}`;
+          } else if (slot.mode === "led_sys") {
+            label = "LED/제어";
+            full = `LED/시스템 제어 (+0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`;
+            hexSub = `0x08:${hex2(slot.code)}`;
           } else if (slot.mode === "hw_fn") {
             label = `HW:${hex2(slot.extFlag)}.${hex2(slot.code)}`;
             full = `FN1 하드웨어/특수 기능 (+0x0B=0x${hex2(slot.extFlag)}, +0x08=0x${hex2(slot.code)})`;
@@ -2461,11 +2499,30 @@
         };
       }
 
+      if (slot.mode === "fw_special") {
+        const fw = FW_SPECIAL_07[slot.code];
+        const badge = fw ? fw.short : `FW:0x${hex2(slot.code)}`;
+        const desc = fw ? fw.full : `FW 특수(0x${hex2(slot.code)})`;
+        return {
+          cls: "is-other has-badge",
+          badge,
+          title: `${keyObj.label} (${keyObj.id}) · ${desc} (+0x0B=0x07, +0x08=0x${hex2(slot.code)})`
+        };
+      }
+
+      if (slot.mode === "led_sys") {
+        return {
+          cls: "is-other has-badge",
+          badge: "LED/제어",
+          title: `${keyObj.label} (${keyObj.id}) · LED/시스템 제어 (+0x0B=0x08, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`
+        };
+      }
+
       if (slot.mode === "hw_fn") {
         return {
           cls: "is-other has-badge",
           badge: `HW:${hex2(slot.code)}`,
-          title: `${keyObj.label} (${keyObj.id}) · 하드웨어/RGB/BT 특수 기능 (+0x0B=0x${hex2(slot.extFlag)}, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`
+          title: `${keyObj.label} (${keyObj.id}) · 하드웨어/특수 기능 (+0x0B=0x${hex2(slot.extFlag)}, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`
         };
       }
 
@@ -2730,6 +2787,15 @@
         dom.edModeBadge.className = "mode-badge";
         dom.edModeBadge.textContent = "비어 있음 (Clear)";
         dom.edCurrentMapping.textContent = "할당 없음 (0x00)";
+      } else if (slot.mode === "fw_special") {
+        const fw = FW_SPECIAL_07[slot.code];
+        dom.edModeBadge.className = "mode-badge other";
+        dom.edModeBadge.textContent = fw ? `FW 특수 (0x07)` : `FW 특수 (0x${hex2(slot.code)})`;
+        dom.edCurrentMapping.textContent = fw ? `${fw.full} (0x${hex2(slot.code)})` : `FW 특수(0x${hex2(slot.code)}) · +0x0B=0x07`;
+      } else if (slot.mode === "led_sys") {
+        dom.edModeBadge.className = "mode-badge other";
+        dom.edModeBadge.textContent = "LED/시스템 제어 (0x08)";
+        dom.edCurrentMapping.textContent = `LED/시스템 제어 · +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)}`;
       } else if (slot.mode === "hw_fn") {
         dom.edModeBadge.className = "mode-badge other";
         dom.edModeBadge.textContent = `하드웨어 기능 (0x0B=${hex2(slot.extFlag)})`;
