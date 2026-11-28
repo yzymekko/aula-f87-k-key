@@ -269,8 +269,8 @@
       margin: 0 auto;
       padding: 18px 24px 36px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 430px;
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 18px;
       align-items: start;
     }
 
@@ -1146,7 +1146,7 @@
     .toast.error { border-color: var(--accent-rose-border); color: #fecaca; }
     .toast.warn { border-color: var(--accent-amber-border); color: #fde68a; }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 960px) {
       .workspace { grid-template-columns: 1fr; }
       .editor-panel { position: static; }
     }
@@ -1902,13 +1902,20 @@
       } else if (flag0 === 0x01 && slotType === 0x09 && extFlag === 0x02) {
         mode = "consumer";
         code = slot[0x08] | (slot[0x09] << 8);
-      } else if (flag0 === 0x01 && slotType === 0x09 && modBit !== 0x00) {
-        mode = "combo";
+      } else if (flag0 === 0x01 && slotType === 0x09 && extFlag === 0x00 && slot[0x09] === 0x00) {
+        if (modBit !== 0x00) {
+          mode = "combo";
+          code = slot[0x08];
+          modMask = modBit;
+        } else {
+          mode = "raw_hid";
+          code = slot[0x08];
+        }
+      } else if (flag0 === 0x01 && slotType === 0x09) {
+        // Hardware / RGB / BT / OS-mode / WinLock function (+0x0B != 0x00, 0x02 or +0x09 != 0x00)
+        mode = "hw_fn";
         code = slot[0x08];
         modMask = modBit;
-      } else if (flag0 === 0x01 && slotType === 0x09) {
-        mode = "raw_hid";
-        code = slot[0x08];
       } else if (slotType === 0x02) {
         mode = "vk";
         code = slot[0x05] !== 0 ? slot[0x05] : slot[0x07];
@@ -1958,6 +1965,10 @@
             label = `${modPrefix}${vkName}`;
             full = `FN1 VK ${modPrefix}0x${hex2(slot.code)} (${vkName})`;
             hexSub = `VK:0x${hex2(slot.code)}`;
+          } else if (slot.mode === "hw_fn") {
+            label = `HW:${hex2(slot.extFlag)}.${hex2(slot.code)}`;
+            full = `FN1 하드웨어/특수 기능 (+0x0B=0x${hex2(slot.extFlag)}, +0x08=0x${hex2(slot.code)})`;
+            hexSub = `0x${hex2(slot.extFlag)}:${hex2(slot.code)}`;
           } else {
             label = `T:${hex2(slot.typeByte)}/${hex2(slot.code)}`;
             full = `FN1 슬롯 (${payload.map(b => hex2(b)).join(" ")})`;
@@ -2450,6 +2461,14 @@
         };
       }
 
+      if (slot.mode === "hw_fn") {
+        return {
+          cls: "is-other has-badge",
+          badge: `HW:${hex2(slot.code)}`,
+          title: `${keyObj.label} (${keyObj.id}) · 하드웨어/RGB/BT 특수 기능 (+0x0B=0x${hex2(slot.extFlag)}, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`
+        };
+      }
+
       return {
         cls: "is-other has-badge",
         badge: `T:${hex2(slot.typeByte)}`,
@@ -2711,6 +2730,10 @@
         dom.edModeBadge.className = "mode-badge";
         dom.edModeBadge.textContent = "비어 있음 (Clear)";
         dom.edCurrentMapping.textContent = "할당 없음 (0x00)";
+      } else if (slot.mode === "hw_fn") {
+        dom.edModeBadge.className = "mode-badge other";
+        dom.edModeBadge.textContent = `하드웨어 기능 (0x0B=${hex2(slot.extFlag)})`;
+        dom.edCurrentMapping.textContent = `HW/RGB/BT · +0x0B=0x${hex2(slot.extFlag)}, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)}`;
       } else {
         dom.edModeBadge.className = "mode-badge other";
         dom.edModeBadge.textContent = `기타 (0x${hex2(slot.typeByte)})`;
