@@ -1312,6 +1312,11 @@
       </div>
 
       <div id="editorBody" class="editor-body" style="display:none;">
+        <!-- Hardware Function Warning Notice (+0x0B=0x07 / 0x08) -->
+        <div id="edHwWarning" style="display:none;padding:9px 11px;border-radius:6px;background:rgba(245,158,11,0.13);border:1px solid rgba(245,158,11,0.42);color:#fde68a;font-size:11.5px;line-height:1.45;">
+          <strong>주의:</strong> 이 키는 키보드 하드웨어 자체 기능(조명/연결/OS전환)이 할당되어 있습니다. 덮어쓰면 해당 단축키가 동작하지 않습니다.
+        </div>
+
         <!-- Current Slot Status -->
         <div class="status-box">
           <div class="status-row">
@@ -1770,6 +1775,83 @@
     for (const k of KEYMAP_DATA.keys) {
       VK_NAMES[parseInt(k.default_vk, 16)] = k.label;
     }
+    Object.assign(VK_NAMES, {
+      0x10: "Shift",
+      0x11: "Ctrl",
+      0x12: "Alt",
+      0xFA: "FN1",
+      0xFB: "FN2"
+    });
+
+    const DEFAULT_KEY_MOD_BIT = {
+      LCtrl: 0x01,
+      LShift: 0x02,
+      LAlt: 0x04,
+      LWin: 0x08,
+      RCtrl: 0x10,
+      RShift: 0x20,
+      RAlt: 0x40,
+      RWin: 0x80
+    };
+
+    function formatVkSlot(slot) {
+      const b04 = slot.bytes[0x04];
+      const b05 = slot.bytes[0x05];
+      const b07 = slot.bytes[0x07];
+
+      // Standalone modifier (+0x04 != 0 && +0x05 == 0x00) -> show clean modifier name only (no '+', no VK:00)
+      if (b04 !== 0x00 && b05 === 0x00) {
+        const modName = formatModMask(b04, false);
+        return {
+          badge: modName,
+          full: `${modName} (Mod 0x${hex2(b04)})`,
+          isStandaloneMod: true,
+          modBit: b04,
+          vkCode: b07
+        };
+      }
+
+      // Main key (+0x05 != 0x00) -> combine with modifier '+' only if +0x04 != 0x00
+      if (b05 !== 0x00) {
+        const vkName = VK_NAMES[b05] || `VK:${hex2(b05)}`;
+        if (b04 !== 0x00) {
+          return {
+            badge: `${formatModMask(b04, true)}+${vkName}`,
+            full: `${formatModMask(b04, false)} + ${vkName} (0x${hex2(b05)})`,
+            isStandaloneMod: false,
+            modBit: b04,
+            vkCode: b05
+          };
+        }
+        return {
+          badge: vkName,
+          full: `0x${hex2(b05)} · ${vkName}`,
+          isStandaloneMod: false,
+          modBit: 0,
+          vkCode: b05
+        };
+      }
+
+      // Fallback when +0x04 == 0 && +0x05 == 0 && +0x07 != 0
+      if (b07 !== 0x00) {
+        const vkName = VK_NAMES[b07] || `VK:${hex2(b07)}`;
+        return {
+          badge: vkName,
+          full: `0x${hex2(b07)} · ${vkName}`,
+          isStandaloneMod: false,
+          modBit: 0,
+          vkCode: b07
+        };
+      }
+
+      return {
+        badge: "VK:00",
+        full: "0x00 · 없음",
+        isStandaloneMod: false,
+        modBit: 0,
+        vkCode: 0
+      };
+    }
 
     // App State
     const state = {
@@ -1827,6 +1909,7 @@
       editorBody: document.getElementById("editorBody"),
       edCurrentMapping: document.getElementById("edCurrentMapping"),
       edDefaultVk: document.getElementById("edDefaultVk"),
+      edHwWarning: document.getElementById("edHwWarning"),
       comboMaskReadout: document.getElementById("comboMaskReadout"),
       btnClearMods: document.getElementById("btnClearMods"),
       modGrid: document.getElementById("modGrid"),
@@ -1950,18 +2033,70 @@
     }
 
     const FW_SPECIAL_07 = {
-      0x04: { short: "초기화", full: "펌웨어 초기화(Reset)" },
-      0x05: { short: "BT 1",   full: "BT 1 (블루투스 1)" },
-      0x06: { short: "BT 2",   full: "BT 2 (블루투스 2)" },
-      0x07: { short: "BT 3",   full: "BT 3 (블루투스 3)" },
-      0x08: { short: "2.4G",   full: "2.4G 모드" },
-      0x0A: { short: "배터리", full: "배터리 잔량 확인" },
+      0x01: { short: "Win잠금", full: "게임 중 Windows 키 잠금/해제 토글" },
+      0x04: { short: "초기화",  full: "펌웨어 초기화(Reset)" },
+      0x05: { short: "BT 1",    full: "BT 1 (블루투스 1)" },
+      0x06: { short: "BT 2",    full: "BT 2 (블루투스 2)" },
+      0x07: { short: "BT 3",    full: "BT 3 (블루투스 3)" },
+      0x08: { short: "2.4G",    full: "2.4G 모드" },
+      0x0A: { short: "배터리",  full: "배터리 잔량 확인" },
       0x0C: { short: "측면LED", full: "측면 LED 모드" },
-      0x18: { short: "Win",    full: "Windows 모드" },
+      0x18: { short: "Win",     full: "Windows 모드" },
       0x19: { short: "Android", full: "Android 모드" },
-      0x1A: { short: "Mac",    full: "Mac 모드" },
-      0x1B: { short: "iOS",    full: "iOS 모드" }
+      0x1A: { short: "Mac",     full: "Mac 모드" },
+      0x1B: { short: "iOS",     full: "iOS 모드" }
     };
+
+    const LED_SYS_BY_KEY = {
+      Insert: { badge: "LED효과",   full: "메인 백라이트 조명 효과 모드 전환 (16종 순환)" },
+      Delete: { badge: "LED색상",   full: "백라이트 단색/RGB 색상 변경" },
+      Up:     { badge: "밝기↑",     full: "메인 백라이트 밝기 증가" },
+      Down:   { badge: "밝기↓",     full: "메인 백라이트 밝기 감소" },
+      Left:   { badge: "속도↓",     full: "LED 애니메이션 전환 속도 느리게" },
+      Right:  { badge: "속도↑",     full: "LED 애니메이션 전환 속도 빠르게" },
+      F5:     { badge: "화면밝기↓", full: "모니터/노트북 화면 밝기 감소" },
+      F6:     { badge: "화면밝기↑", full: "모니터/노트북 화면 밝기 증가" },
+      LShift: { badge: "측면속도",  full: "측면 RGB 라이트 바 애니메이션 속도 조절" },
+      RShift: { badge: "측면밝기",  full: "측면 RGB 라이트 바 밝기 조절" },
+      LCtrl:  { badge: "측면색상",  full: "측면 RGB 라이트 바 색상 변경" },
+      RCtrl:  { badge: "측면효과",  full: "측면 RGB 라이트 바 효과 모드 전환" },
+      Z:      { badge: "측면전원",  full: "측면 RGB 라이트 바 켜기/끄기" },
+      RAlt:   { badge: "LED전원",   full: "전체 백라이트 LED 켜기/끄기" },
+      "/":    { badge: "LED초기화", full: "조명 설정 기본값 초기화" }
+    };
+
+    function resolveLedSys08(slot, keyObj) {
+      const b08 = slot.bytes[0x08];
+      const b09 = slot.bytes[0x09];
+      const b0a = slot.bytes[0x0A];
+
+      // 1. Exact byte-pattern matches (+0x08, +0x09, +0x0A)
+      if (b08 === 0x01 && b09 === 0x01 && b0a === 0x03) return LED_SYS_BY_KEY.F5;
+      if (b08 === 0x01 && b09 === 0x02 && b0a === 0x03) return LED_SYS_BY_KEY.F6;
+      if (b08 === 0x02 && b09 === 0x02 && b0a === 0x03) return LED_SYS_BY_KEY.Z;
+      if (b08 === 0x02 && b09 === 0x01 && b0a === 0x04) return LED_SYS_BY_KEY.RAlt;
+      if (b08 === 0x02 && b09 === 0x02 && b0a === 0x04) return LED_SYS_BY_KEY["/"];
+      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.Insert;
+      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.Delete;
+      if (b08 === 0x02 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.Up;
+      if (b08 === 0x02 && b09 === 0x00 && b0a === 0x04) return LED_SYS_BY_KEY.Down;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x03) return LED_SYS_BY_KEY.Left;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x04) return LED_SYS_BY_KEY.Right;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.LShift;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x01) return LED_SYS_BY_KEY.RShift;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.LCtrl;
+      if (b08 === 0x02 && b09 === 0x00 && b0a === 0x03) return LED_SYS_BY_KEY.RCtrl;
+
+      // 2. Key-position fallback for AULA F87 PRO FN1 keys
+      if (keyObj && LED_SYS_BY_KEY[keyObj.label]) {
+        return LED_SYS_BY_KEY[keyObj.label];
+      }
+
+      return {
+        badge: `FW제어(0x${hex2(b08)})`,
+        full: "AULA 펌웨어 전용 제어 슬롯 (원본 바이트 보존)"
+      };
+    }
 
     // Scan FN1 layer (0x0938~0x0EA7) of loaded .bcf and extract all unique non-empty slot patterns
     function extractFn1Presets(buffer) {
@@ -1989,19 +2124,19 @@
             full = HID_FULL_NAMES[slot.code] || `Raw HID 0x${hex2(slot.code)}`;
             hexSub = `0x${hex2(slot.code)}`;
           } else if (slot.mode === "vk") {
-            const vkName = VK_NAMES[slot.code] || `VK:${hex2(slot.code)}`;
-            const modPrefix = slot.modMask ? `${formatModMask(slot.modMask, true)}+` : "";
-            label = `${modPrefix}${vkName}`;
-            full = `FN1 VK ${modPrefix}0x${hex2(slot.code)} (${vkName})`;
-            hexSub = `VK:0x${hex2(slot.code)}`;
+            const vkInfo = formatVkSlot(slot);
+            label = vkInfo.badge;
+            full = `FN1 VK ${vkInfo.full}`;
+            hexSub = `VK:0x${hex2(vkInfo.vkCode)}`;
           } else if (slot.mode === "fw_special") {
             const fw = FW_SPECIAL_07[slot.code];
             label = fw ? fw.short : `FW:0x${hex2(slot.code)}`;
             full = fw ? `FW 특수: ${fw.full}` : `FW 특수(0x${hex2(slot.code)})`;
             hexSub = `0x07:${hex2(slot.code)}`;
           } else if (slot.mode === "led_sys") {
-            label = "LED/제어";
-            full = `LED/시스템 제어 (+0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`;
+            const led = resolveLedSys08(slot, k);
+            label = led.badge;
+            full = `${led.full} (+0x08=0x${hex2(slot.bytes[0x08])}, +0x0A=0x${hex2(slot.bytes[0x0A])})`;
             hexSub = `0x08:${hex2(slot.code)}`;
           } else if (slot.mode === "hw_fn") {
             label = `HW:${hex2(slot.extFlag)}.${hex2(slot.code)}`;
@@ -2474,20 +2609,21 @@
 
       if (slot.mode === "vk") {
         const defVk = parseInt(keyObj.default_vk, 16) & 0xFF;
-        const vkName = VK_NAMES[slot.code] || `VK:${hex2(slot.code)}`;
-        const isNonDefault = layer !== "default" || slot.code !== defVk || slot.modMask !== 0;
-        if (isNonDefault) {
-          const prefix = slot.modMask ? `${formatModMask(slot.modMask, true)}+` : "";
+        const vkInfo = formatVkSlot(slot);
+        const defModBit = DEFAULT_KEY_MOD_BIT[keyObj.label] || 0;
+        const isDefaultStandaloneMod = layer === "default" && vkInfo.isStandaloneMod && defModBit !== 0 && vkInfo.modBit === defModBit;
+        const isDefaultNormalVk = layer === "default" && !vkInfo.isStandaloneMod && vkInfo.modBit === 0 && vkInfo.vkCode === defVk;
+        if (!isDefaultStandaloneMod && !isDefaultNormalVk) {
           return {
             cls: "is-vk-override has-badge",
-            badge: `${prefix}${vkName}`,
-            title: `${keyObj.label} (${keyObj.id}) · VK 0x${hex2(slot.code)} (${vkName})`
+            badge: vkInfo.badge,
+            title: `${keyObj.label} (${keyObj.id}) · ${vkInfo.full}`
           };
         }
         return {
           cls: "",
           badge: "",
-          title: `${keyObj.label} (${keyObj.id}) · 기본 VK 0x${hex2(slot.code)}`
+          title: `${keyObj.label} (${keyObj.id}) · 기본 ${vkInfo.full}`
         };
       }
 
@@ -2511,10 +2647,11 @@
       }
 
       if (slot.mode === "led_sys") {
+        const led = resolveLedSys08(slot, keyObj);
         return {
           cls: "is-other has-badge",
-          badge: "LED/제어",
-          title: `${keyObj.label} (${keyObj.id}) · LED/시스템 제어 (+0x0B=0x08, +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)})`
+          badge: led.badge,
+          title: `${keyObj.label} (${keyObj.id}) · ${led.full} (+0x0B=0x08, +0x08=0x${hex2(slot.bytes[0x08])}, +0x0A=0x${hex2(slot.bytes[0x0A])})`
         };
       }
 
@@ -2754,6 +2891,9 @@
       renderCatalog();
       renderRawByteEditor(slot, hasFile);
 
+      const isHwSlot = Boolean(slot && (slot.mode === "fw_special" || slot.mode === "led_sys"));
+      dom.edHwWarning.style.display = isHwSlot ? "block" : "none";
+
       if (!slot) {
         dom.edModeBadge.className = "mode-badge";
         dom.edModeBadge.textContent = "파일 미로드";
@@ -2778,11 +2918,10 @@
         const fullName = HID_FULL_NAMES[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][1] : `HID 0x${hex2(slot.code)}`);
         dom.edCurrentMapping.textContent = `0x${hex2(slot.code)} · ${fullName}`;
       } else if (slot.mode === "vk") {
+        const vkInfo = formatVkSlot(slot);
         dom.edModeBadge.className = "mode-badge vk";
-        dom.edModeBadge.textContent = "일반 VK (0x02)";
-        const vkName = VK_NAMES[slot.code] || "VK";
-        const modPrefix = slot.modMask ? `${formatModMask(slot.modMask, false)} + ` : "";
-        dom.edCurrentMapping.textContent = `${modPrefix}0x${hex2(slot.code)} · ${vkName}`;
+        dom.edModeBadge.textContent = vkInfo.isStandaloneMod ? "모디파이어 (VK)" : "일반 VK (0x02)";
+        dom.edCurrentMapping.textContent = vkInfo.full;
       } else if (slot.mode === "empty") {
         dom.edModeBadge.className = "mode-badge";
         dom.edModeBadge.textContent = "비어 있음 (Clear)";
@@ -2793,9 +2932,10 @@
         dom.edModeBadge.textContent = fw ? `FW 특수 (0x07)` : `FW 특수 (0x${hex2(slot.code)})`;
         dom.edCurrentMapping.textContent = fw ? `${fw.full} (0x${hex2(slot.code)})` : `FW 특수(0x${hex2(slot.code)}) · +0x0B=0x07`;
       } else if (slot.mode === "led_sys") {
+        const led = resolveLedSys08(slot, keyObj);
         dom.edModeBadge.className = "mode-badge other";
-        dom.edModeBadge.textContent = "LED/시스템 제어 (0x08)";
-        dom.edCurrentMapping.textContent = `LED/시스템 제어 · +0x0A=0x${hex2(slot.modMask)}, +0x08=0x${hex2(slot.code)}`;
+        dom.edModeBadge.textContent = `${led.badge} (0x08)`;
+        dom.edCurrentMapping.textContent = led.full;
       } else if (slot.mode === "hw_fn") {
         dom.edModeBadge.className = "mode-badge other";
         dom.edModeBadge.textContent = `하드웨어 기능 (0x0B=${hex2(slot.extFlag)})`;
