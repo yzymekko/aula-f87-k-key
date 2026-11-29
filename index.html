@@ -2085,27 +2085,26 @@
       const b09 = slot.bytes[0x09];
       const b0a = slot.bytes[0x0A];
 
-      // 1. Exact byte-pattern matches (+0x08, +0x09, +0x0A)
+      // 1. Key-position mapping (matches AULA F87 PRO physical manual directly)
+      if (keyObj && LED_SYS_BY_KEY[keyObj.label]) {
+        return LED_SYS_BY_KEY[keyObj.label];
+      }
+
+      // 2. Byte-pattern fallback (when an LED/system slot is copied to another key)
       if (b08 === 0x01 && b09 === 0x01 && b0a === 0x03) return LED_SYS_BY_KEY.F5;
       if (b08 === 0x01 && b09 === 0x02 && b0a === 0x03) return LED_SYS_BY_KEY.F6;
       if (b08 === 0x02 && b09 === 0x02 && b0a === 0x03) return LED_SYS_BY_KEY.Z;
       if (b08 === 0x02 && b09 === 0x01 && b0a === 0x04) return LED_SYS_BY_KEY.RAlt;
       if (b08 === 0x02 && b09 === 0x02 && b0a === 0x04) return LED_SYS_BY_KEY["/"];
-      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.Insert;
-      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.Delete;
+      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.Insert;
+      if (b08 === 0x00 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.Delete;
       if (b08 === 0x02 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.Up;
       if (b08 === 0x02 && b09 === 0x00 && b0a === 0x04) return LED_SYS_BY_KEY.Down;
       if (b08 === 0x01 && b09 === 0x00 && b0a === 0x03) return LED_SYS_BY_KEY.Left;
       if (b08 === 0x01 && b09 === 0x00 && b0a === 0x04) return LED_SYS_BY_KEY.Right;
-      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x02) return LED_SYS_BY_KEY.LShift;
-      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x01) return LED_SYS_BY_KEY.RShift;
-      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.LCtrl;
+      if (b08 === 0x02 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.LShift;
+      if (b08 === 0x01 && b09 === 0x00 && b0a === 0x00) return LED_SYS_BY_KEY.RShift;
       if (b08 === 0x02 && b09 === 0x00 && b0a === 0x03) return LED_SYS_BY_KEY.RCtrl;
-
-      // 2. Key-position fallback for AULA F87 PRO FN1 keys
-      if (keyObj && LED_SYS_BY_KEY[keyObj.label]) {
-        return LED_SYS_BY_KEY[keyObj.label];
-      }
 
       return {
         badge: `FW제어(0x${hex2(b08)})`,
