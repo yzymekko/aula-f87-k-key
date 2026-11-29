@@ -1355,16 +1355,26 @@
           <div id="hidGrid" class="hid-grid"></div>
         </div>
 
-        <!-- Custom Hex HID -->
+        <!-- Custom Hex HID (Keyboard 1B / Consumer 2B) -->
         <div class="section-block">
           <div class="section-title">
-            <span>임의 16진수 HID 직접 입력</span>
-            <span class="hint">0x00 ~ 0xFF (조합 체크 반영)</span>
+            <span>사용자 지정 Raw Hex 직접 입력</span>
+            <span id="customHexRangeHint" class="hint">0x00 ~ 0xFF (+0x08)</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:6px;background:var(--bg-canvas);border:1px solid var(--border-subtle);">
+            <label id="lblModeKeyboard" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 6px;border-radius:4px;font-size:11.5px;font-weight:600;cursor:pointer;background:var(--bg-elevated);color:var(--accent-emerald);">
+              <input type="radio" name="customHexMode" value="keyboard" checked style="accent-color:#34d399;margin:0;" />
+              <span>Keyboard HID (1B)</span>
+            </label>
+            <label id="lblModeConsumer" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 6px;border-radius:4px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--text-secondary);">
+              <input type="radio" name="customHexMode" value="consumer" style="accent-color:#fb923c;margin:0;" />
+              <span>Consumer HID (2B)</span>
+            </label>
           </div>
           <div class="hex-input-row">
             <div class="hex-input-wrap">
               <span class="hex-prefix">0x</span>
-              <input id="customHexInput" class="hex-input" type="text" maxlength="4" placeholder="90" autocomplete="off" spellcheck="false" aria-label="16진수 HID 코드" />
+              <input id="customHexInput" class="hex-input" type="text" maxlength="6" placeholder="90" autocomplete="off" spellcheck="false" aria-label="16진수 HID 코드" />
             </div>
             <button id="btnApplyHex" class="btn btn-emerald btn-sm" type="button">HID 적용</button>
           </div>
@@ -1444,11 +1454,15 @@
     const HID_CATEGORIES = [
       {
         id: "korean_ext",
-        label: "한글·F13+",
+        label: "한글·F13+·특수",
         type: "hid",
         items: [
           { code: 0x90, label: "한/영", full: "한/영 (Hangul / Lang1)", korean: true, alias: "hangul lang1 korean" },
           { code: 0x91, label: "한자", full: "한자 (Hanja / Lang2)", korean: true, alias: "hanja lang2 korean" },
+          { code: 0x8A, label: "Convert", full: "Convert / 변환 (0x8A)", alias: "convert henkan 변환" },
+          { code: 0x8B, label: "NonConv", full: "NonConvert / 무변환 (0x8B)", alias: "nonconvert muhenkan 무변환" },
+          { code: 0x65, label: "Apps", full: "Apps / Context Menu (0x65)", alias: "apps menu context" },
+          { code: 0x64, label: "OEM_102", full: "OEM_102 / Non-US \\| (0x64)", alias: "oem_102 oem102 non-us" },
           { code: 0x68, label: "F13", full: "F13" },
           { code: 0x69, label: "F14", full: "F14" },
           { code: 0x6A, label: "F15", full: "F15" },
@@ -1468,25 +1482,26 @@
         label: "미디어·앱",
         type: "consumer",
         items: [
-          { code: 0x00E9, label: "볼륨+", full: "볼륨 올리기 (Volume Up)", alias: "vol volume up" },
-          { code: 0x00EA, label: "볼륨-", full: "볼륨 내리기 (Volume Down)", alias: "vol volume down" },
-          { code: 0x00E2, label: "음소거", full: "음소거 (Mute)", alias: "mute vol" },
-          { code: 0x00CD, label: "재생/정지", full: "재생/일시정지 (Play/Pause)", alias: "play pause media" },
-          { code: 0x00B5, label: "다음곡", full: "다음 트랙 (Next Track)", alias: "next track" },
-          { code: 0x00B6, label: "이전곡", full: "이전 트랙 (Prev Track)", alias: "prev previous track" },
-          { code: 0x00B7, label: "정지", full: "재생 정지 (Stop)", alias: "stop media" },
-          { code: 0x006F, label: "밝기+", full: "화면 밝기 증가 (Brightness+)", alias: "bright brightness" },
-          { code: 0x0070, label: "밝기-", full: "화면 밝기 감소 (Brightness-)", alias: "bright brightness" },
-          { code: 0x0192, label: "계산기", full: "계산기 (Calculator)", alias: "calc calculator" },
-          { code: 0x0194, label: "내컴퓨터", full: "내 컴퓨터 / 탐색기 (Explorer / My Computer)", alias: "explorer my computer pc file" },
-          { code: 0x018A, label: "이메일", full: "이메일 (Mail)", alias: "mail email" },
-          { code: 0x0183, label: "플레이어", full: "미디어 플레이어 (Media Select)", alias: "media player select" },
-          { code: 0x0223, label: "홈", full: "브라우저 홈 (Browser Home)", alias: "browser home web" },
-          { code: 0x022A, label: "즐겨찾기", full: "즐겨찾기 (Favorites / Bookmarks)", alias: "favorites bookmarks browser" },
-          { code: 0x0221, label: "검색", full: "브라우저 검색 (Browser Search)", alias: "browser search" },
-          { code: 0x0224, label: "뒤로", full: "브라우저 뒤로 (Browser Back)", alias: "browser back" },
-          { code: 0x0225, label: "앞으로", full: "브라우저 앞으로 (Browser Forward)", alias: "browser forward" },
-          { code: 0x0227, label: "새로고침", full: "브라우저 새로고침 (Browser Refresh)", alias: "browser refresh" }
+          { code: 0x00E9, label: "VolUp", full: "볼륨 올리기 (VolUp / 0x00E9)", alias: "볼륨+ vol volume up" },
+          { code: 0x00EA, label: "VolDown", full: "볼륨 내리기 (VolDown / 0x00EA)", alias: "볼륨- vol volume down" },
+          { code: 0x00E2, label: "Mute", full: "음소거 (Mute / 0x00E2)", alias: "음소거 mute vol" },
+          { code: 0x00CD, label: "Play/Pause", full: "재생/일시정지 (Play/Pause / 0x00CD)", alias: "재생 정지 일시정지 play pause media" },
+          { code: 0x00B5, label: "Next", full: "다음 트랙 (Next / 0x00B5)", alias: "다음곡 next track" },
+          { code: 0x00B6, label: "Prev", full: "이전 트랙 (Prev / 0x00B6)", alias: "이전곡 prev previous track" },
+          { code: 0x00B7, label: "Stop", full: "재생 정지 (Stop / 0x00B7)", alias: "정지 stop media" },
+          { code: 0x006F, label: "밝기+", full: "화면 밝기 증가 (Brightness+ / 0x006F)", alias: "bright brightness" },
+          { code: 0x0070, label: "밝기-", full: "화면 밝기 감소 (Brightness- / 0x0070)", alias: "bright brightness" },
+          { code: 0x018A, label: "Mail", full: "이메일 (Mail / 0x018A)", alias: "이메일 mail email" },
+          { code: 0x0183, label: "Media", full: "미디어 플레이어 (Media / 0x0183)", alias: "플레이어 media player select" },
+          { code: 0x0194, label: "내컴퓨터", full: "내 컴퓨터 / 탐색기 (App1 / 0x0194)", alias: "app1 explorer my computer pc file" },
+          { code: 0x0192, label: "계산기", full: "계산기 (App2 / 0x0192)", alias: "app2 calc calculator" },
+          { code: 0x0224, label: "Back", full: "브라우저 뒤로 (Back / 0x0224)", alias: "뒤로 browser back" },
+          { code: 0x0225, label: "Forward", full: "브라우저 앞으로 (Forward / 0x0225)", alias: "앞으로 browser forward" },
+          { code: 0x0227, label: "Refresh", full: "브라우저 새로고침 (Refresh / 0x0227)", alias: "새로고침 browser refresh" },
+          { code: 0x0226, label: "BrStop", full: "브라우저 정지 (Browser Stop / 0x0226)", alias: "브라우저정지 stop browser" },
+          { code: 0x0221, label: "Search", full: "브라우저 검색 (Search / 0x0221)", alias: "검색 browser search" },
+          { code: 0x022A, label: "Favorites", full: "즐겨찾기 (Favorites / 0x022A)", alias: "즐겨찾기 favorites bookmarks browser" },
+          { code: 0x0223, label: "Home", full: "브라우저 홈 (Home / 0x0223)", alias: "홈 browser home web" }
         ]
       },
       {
@@ -2048,7 +2063,7 @@
     };
 
     const LED_SYS_BY_KEY = {
-      Insert: { badge: "LED효과",   full: "메인 백라이트 조명 효과 모드 전환 (16종 순환)" },
+      Insert: { badge: "LED효과",   full: "메인 백라이트 효과 변경" },
       Delete: { badge: "LED색상",   full: "백라이트 단색/RGB 색상 변경" },
       Up:     { badge: "밝기↑",     full: "메인 백라이트 밝기 증가" },
       Down:   { badge: "밝기↓",     full: "메인 백라이트 밝기 감소" },
@@ -2056,8 +2071,8 @@
       Right:  { badge: "속도↑",     full: "LED 애니메이션 전환 속도 빠르게" },
       F5:     { badge: "화면밝기↓", full: "모니터/노트북 화면 밝기 감소" },
       F6:     { badge: "화면밝기↑", full: "모니터/노트북 화면 밝기 증가" },
-      LShift: { badge: "측면속도",  full: "측면 RGB 라이트 바 애니메이션 속도 조절" },
-      RShift: { badge: "측면밝기",  full: "측면 RGB 라이트 바 밝기 조절" },
+      LShift: { badge: "조명모드",  full: "조명 효과 모드 전환" },
+      RShift: { badge: "측면모드",  full: "측면 LED 모드 전환" },
       LCtrl:  { badge: "측면색상",  full: "측면 RGB 라이트 바 색상 변경" },
       RCtrl:  { badge: "측면효과",  full: "측면 RGB 라이트 바 효과 모드 전환" },
       Z:      { badge: "측면전원",  full: "측면 RGB 라이트 바 켜기/끄기" },
@@ -2991,17 +3006,60 @@
       renderCatalog();
     });
 
-    // Custom Hex Apply
+    // Custom Hex Apply (Keyboard 1B: 0x00~0xFF, Consumer 2B: 0x0000~0xFFFF LE)
+    function getCustomHexMode() {
+      const checked = document.querySelector('input[name="customHexMode"]:checked');
+      return checked ? checked.value : "keyboard";
+    }
+
+    function updateCustomHexModeUI() {
+      const mode = getCustomHexMode();
+      const hintEl = document.getElementById("customHexRangeHint");
+      const lblKb = document.getElementById("lblModeKeyboard");
+      const lblCon = document.getElementById("lblModeConsumer");
+      if (mode === "consumer") {
+        if (hintEl) hintEl.textContent = "0x0000 ~ 0xFFFF (LE +0x08/+0x09, +0x0B=0x02)";
+        dom.customHexInput.placeholder = "0192";
+        if (lblKb) { lblKb.style.background = "transparent"; lblKb.style.color = "var(--text-secondary)"; }
+        if (lblCon) { lblCon.style.background = "var(--bg-elevated)"; lblCon.style.color = "var(--accent-orange)"; }
+      } else {
+        if (hintEl) hintEl.textContent = "0x00 ~ 0xFF (+0x08, 조합 체크 반영)";
+        dom.customHexInput.placeholder = "90";
+        if (lblKb) { lblKb.style.background = "var(--bg-elevated)"; lblKb.style.color = "var(--accent-emerald)"; }
+        if (lblCon) { lblCon.style.background = "transparent"; lblCon.style.color = "var(--text-secondary)"; }
+      }
+    }
+
+    document.querySelectorAll('input[name="customHexMode"]').forEach(r => {
+      r.addEventListener("change", updateCustomHexModeUI);
+    });
+
     function applyCustomHexInput() {
+      const mode = getCustomHexMode();
       const raw = dom.customHexInput.value.trim().replace(/^0x/i, "");
-      if (!/^[0-9a-fA-F]{1,2}$/.test(raw)) {
-        showToast("0x00 ~ 0xFF 사이의 올바른 16진수를 입력하세요 (예: 90, 68)", "error");
+      if (!/^[0-9a-fA-F]+$/.test(raw)) {
+        showToast("유효한 16진수(0-9, A-F)만 입력하세요.", "error");
         dom.customHexInput.focus();
         return;
       }
       const code = parseInt(raw, 16);
-      applyHidItemToSelected(code, false);
-      dom.customHexInput.value = hex2(code);
+      if (mode === "consumer") {
+        if (raw.length > 4 || code < 0x0000 || code > 0xFFFF) {
+          showToast("Consumer HID 범위 초과: 0x0000 ~ 0xFFFF 사이의 값을 입력하세요 (예: 0192, 00E9)", "error");
+          dom.customHexInput.focus();
+          return;
+        }
+        applyHidItemToSelected(code, true);
+        dom.customHexInput.value = hex4(code);
+      } else {
+        if (raw.length > 2 || code < 0x00 || code > 0xFF) {
+          showToast("Keyboard HID 범위 초과: 0x00 ~ 0xFF 사이의 값을 입력하세요 (예: 90, 68)", "error");
+          dom.customHexInput.focus();
+          return;
+        }
+        applyHidItemToSelected(code, false);
+        dom.customHexInput.value = hex2(code);
+      }
     }
 
     dom.btnApplyHex.addEventListener("click", applyCustomHexInput);
