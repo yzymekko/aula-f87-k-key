@@ -802,56 +802,121 @@
       font-size: 10.5px;
     }
 
-    /* Combo Modifier Checkboxes */
+    /* Combo Modifier 4-Group L/R Cards */
     .combo-box {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: var(--radius-sm);
       background: var(--bg-canvas);
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+    }
+
+    .combo-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .combo-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-size: 11px;
     }
 
-    .combo-mask-readout { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+    .combo-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .combo-mask-readout { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .combo-mask-readout.active { color: var(--accent-cyan); font-weight: 700; }
 
     .mod-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
     }
 
-    .mod-chip {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 5px 4px;
-      border-radius: 5px;
+    .mod-card {
+      border-radius: 7px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-elevated);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .mod-chip input { position: absolute; opacity: 0; pointer-events: none; }
-    .mod-chip:hover { border-color: rgba(255, 255, 255, 0.22); color: var(--text-primary); }
-    .mod-chip.checked { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); color: #bae6fd; }
-    .mod-chip.disabled { opacity: 0.4; pointer-events: none; }
+    .mod-card.is-active {
+      border-color: var(--accent-cyan-border);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16);
+    }
+
+    .mod-card.disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .mod-card-title {
+      padding: 6px 2px 5px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mod-card.is-active .mod-card-title {
+      color: var(--text-primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .mod-card-segs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mod-seg-btn {
+      border: none;
+      border-right: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 0;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .mod-seg-btn:last-child {
+      border-right: none;
+    }
+
+    .mod-seg-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .mod-seg-btn.is-on {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .mod-seg-btn.is-none-on {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+    }
 
     /* HID Catalog Picker with Search & Category Tabs */
     .catalog-search {
@@ -1332,15 +1397,19 @@
         <!-- Combo Modifier Builder -->
         <div class="section-block">
           <div class="section-title">
-            <span>조합키 (Combo) 모디파이어</span>
+            <span>보조키 (조합키 모디파이어)</span>
             <span class="hint">+0x0A 비트마스크</span>
           </div>
           <div class="combo-box">
+            <div class="combo-desc">L과 R을 함께 누르면 양쪽 동시 입력(L+R), 같은 키를 다시 누르면 해제</div>
+            <div id="modGrid" class="mod-grid"></div>
             <div class="combo-header">
               <span id="comboMaskReadout" class="combo-mask-readout">없음 (단일 키 모드)</span>
-              <button id="btnClearMods" class="btn btn-ghost btn-xs" type="button">모디파이어 해제</button>
+              <div class="combo-header-actions">
+                <button id="btnApplyModsToKey" class="btn btn-emerald btn-xs" type="button" title="현재 선택된 Raw HID/조합키에 보조키 즉시 반영">현재 키에 반영</button>
+                <button id="btnClearMods" class="btn btn-ghost btn-xs" type="button">해제</button>
+              </div>
             </div>
-            <div id="modGrid" class="mod-grid"></div>
           </div>
         </div>
 
@@ -1985,6 +2054,7 @@
       edDefaultVk: document.getElementById("edDefaultVk"),
       edHwWarning: document.getElementById("edHwWarning"),
       comboMaskReadout: document.getElementById("comboMaskReadout"),
+      btnApplyModsToKey: document.getElementById("btnApplyModsToKey"),
       btnClearMods: document.getElementById("btnClearMods"),
       modGrid: document.getElementById("modGrid"),
       catalogSearch: document.getElementById("catalogSearch"),
@@ -2492,24 +2562,64 @@
       dom.kbBoard.appendChild(frag);
     }
 
-    // Build Combo Modifier checkboxes, Category tabs, and 16-byte editor cells
+    const MOD_GROUPS = [
+      { id: "ctrl",  name: "Ctrl",  lBit: 0x01, rBit: 0x10 },
+      { id: "alt",   name: "Alt",   lBit: 0x04, rBit: 0x40 },
+      { id: "shift", name: "Shift", lBit: 0x02, rBit: 0x20 },
+      { id: "win",   name: "Win",   lBit: 0x08, rBit: 0x80 }
+    ];
+
+    // Build Combo Modifier 4-group cards, Category tabs, and 16-byte editor cells
     function initEditorControls() {
       const modFrag = document.createDocumentFragment();
-      for (const m of COMBO_MODIFIERS) {
-        const lbl = document.createElement("label");
-        lbl.className = "mod-chip";
-        lbl.dataset.bit = String(m.bit);
-        lbl.title = `${m.name} (0x${hex2(m.bit)})`;
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.value = String(m.bit);
-        cb.addEventListener("change", () => {
-          if (cb.checked) state.comboModMask |= m.bit;
-          else state.comboModMask &= ~m.bit;
+      for (const g of MOD_GROUPS) {
+        const card = document.createElement("div");
+        card.className = "mod-card";
+        card.dataset.groupId = g.id;
+
+        const title = document.createElement("div");
+        title.className = "mod-card-title";
+        title.textContent = g.name;
+
+        const segs = document.createElement("div");
+        segs.className = "mod-card-segs";
+
+        const btnNone = document.createElement("button");
+        btnNone.type = "button";
+        btnNone.className = "mod-seg-btn";
+        btnNone.dataset.role = "none";
+        btnNone.textContent = "·";
+        btnNone.title = `${g.name} 해제`;
+        btnNone.addEventListener("click", () => {
+          state.comboModMask &= ~(g.lBit | g.rBit);
           renderComboBox();
         });
-        lbl.append(cb, document.createTextNode(m.name));
-        modFrag.appendChild(lbl);
+
+        const btnL = document.createElement("button");
+        btnL.type = "button";
+        btnL.className = "mod-seg-btn";
+        btnL.dataset.role = "l";
+        btnL.textContent = "L";
+        btnL.title = `L${g.name} (0x${hex2(g.lBit)}) 토글`;
+        btnL.addEventListener("click", () => {
+          state.comboModMask ^= g.lBit;
+          renderComboBox();
+        });
+
+        const btnR = document.createElement("button");
+        btnR.type = "button";
+        btnR.className = "mod-seg-btn";
+        btnR.dataset.role = "r";
+        btnR.textContent = "R";
+        btnR.title = `R${g.name} (0x${hex2(g.rBit)}) 토글`;
+        btnR.addEventListener("click", () => {
+          state.comboModMask ^= g.rBit;
+          renderComboBox();
+        });
+
+        segs.append(btnNone, btnL, btnR);
+        card.append(title, segs);
+        modFrag.appendChild(card);
       }
       dom.modGrid.appendChild(modFrag);
 
@@ -2786,24 +2896,44 @@
 
     function renderComboBox() {
       const hasFile = Boolean(state.bcfData);
+      const keyObj = keysById.get(state.selectedKeyId);
+      const slot = keyObj ? readSlot(keyObj, state.activeLayer) : null;
+      const canApplyToSelected = Boolean(hasFile && slot && (slot.mode === "raw_hid" || slot.mode === "combo"));
+
       dom.btnClearMods.disabled = !hasFile || state.comboModMask === 0;
+      if (dom.btnApplyModsToKey) dom.btnApplyModsToKey.disabled = !canApplyToSelected;
 
       if (state.comboModMask === 0) {
         dom.comboMaskReadout.className = "combo-mask-readout";
-        dom.comboMaskReadout.textContent = "없음 (단일 Raw HID 모드)";
+        dom.comboMaskReadout.textContent = "없음 (단일 키 모드)";
       } else {
         dom.comboMaskReadout.className = "combo-mask-readout active";
         dom.comboMaskReadout.textContent = `0x${hex2(state.comboModMask)} (${formatModMask(state.comboModMask, false)})`;
       }
 
-      const chips = dom.modGrid.querySelectorAll(".mod-chip");
-      chips.forEach(chip => {
-        const bit = Number(chip.dataset.bit);
-        const cb = chip.querySelector("input");
-        const checked = Boolean(state.comboModMask & bit);
-        cb.checked = checked;
-        chip.classList.toggle("checked", checked);
-        chip.classList.toggle("disabled", !hasFile);
+      const cards = dom.modGrid.querySelectorAll(".mod-card");
+      cards.forEach(card => {
+        const g = MOD_GROUPS.find(x => x.id === card.dataset.groupId);
+        if (!g) return;
+        const hasL = Boolean(state.comboModMask & g.lBit);
+        const hasR = Boolean(state.comboModMask & g.rBit);
+        const active = hasL || hasR;
+
+        card.classList.toggle("is-active", active);
+        card.classList.toggle("disabled", !hasFile);
+
+        const titleEl = card.querySelector(".mod-card-title");
+        if (hasL && hasR) titleEl.textContent = `${g.name} L+R`;
+        else if (hasL) titleEl.textContent = `${g.name} L`;
+        else if (hasR) titleEl.textContent = `${g.name} R`;
+        else titleEl.textContent = g.name;
+
+        const btnNone = card.querySelector('[data-role="none"]');
+        const btnL = card.querySelector('[data-role="l"]');
+        const btnR = card.querySelector('[data-role="r"]');
+        btnNone.classList.toggle("is-none-on", !active);
+        btnL.classList.toggle("is-on", hasL);
+        btnR.classList.toggle("is-on", hasR);
       });
     }
 
@@ -3052,11 +3182,24 @@
       });
     }
 
-    // Combo Clear
+    // Combo Clear & Direct Apply to Selected Key
     dom.btnClearMods.addEventListener("click", () => {
       state.comboModMask = 0x00;
       renderComboBox();
     });
+
+    if (dom.btnApplyModsToKey) {
+      dom.btnApplyModsToKey.addEventListener("click", () => {
+        const keyObj = keysById.get(state.selectedKeyId);
+        if (!keyObj || !state.bcfData) return;
+        const slot = readSlot(keyObj, state.activeLayer);
+        if (!slot || (slot.mode !== "raw_hid" && slot.mode !== "combo")) {
+          showToast("Raw HID 또는 조합키로 할당된 키에만 보조키를 바로 반영할 수 있습니다.", "warn");
+          return;
+        }
+        applyHidItemToSelected(slot.code, false);
+      });
+    }
 
     // Catalog Search
     dom.catalogSearch.addEventListener("input", () => {
