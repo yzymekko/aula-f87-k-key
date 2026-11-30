@@ -993,6 +993,11 @@
     .hid-btn.fn1-preset-btn { border-color: rgba(56, 189, 248, 0.32); background: rgba(56, 189, 248, 0.07); }
     .hid-btn.fn1-preset-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.16); border-color: var(--accent-cyan); }
 
+    .hid-btn.combo-preset-btn { border-color: rgba(56, 189, 248, 0.36); background: rgba(56, 189, 248, 0.08); }
+    .hid-btn.combo-preset-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.18); border-color: var(--accent-cyan); }
+    .hid-btn.combo-preset-btn .hb-lbl { color: #bae6fd; }
+    .hid-btn.combo-preset-btn.active-code { background: var(--accent-cyan-dim); border-color: var(--accent-cyan); }
+
     .hid-btn.active-code { background: var(--accent-emerald-dim); border-color: var(--accent-emerald); }
     .hid-btn.media-btn.active-code { background: var(--accent-orange-dim); border-color: var(--accent-orange); }
 
@@ -1551,49 +1556,52 @@
         label: "FN2·AHK 추천",
         type: "mixed",
         items: [
-          { code: 0x68, label: "F13", full: "[1순위] F13 (충돌 0% 빈 키 · AHK: F13)", korean: true },
-          { code: 0x69, label: "F14", full: "[1순위] F14 (충돌 0% 빈 키 · AHK: F14)", korean: true },
-          { code: 0x6A, label: "F15", full: "[1순위] F15 (충돌 0% 빈 키 · AHK: F15)", korean: true },
-          { code: 0x6B, label: "F16", full: "[1순위] F16 (충돌 0% 빈 키 · AHK: F16)", korean: true },
-          { code: 0x6C, label: "F17", full: "[1순위] F17 (충돌 0% 빈 키 · AHK: F17)", korean: true },
-          { code: 0x6D, label: "F18", full: "[1순위] F18 (충돌 0% 빈 키 · AHK: F18)", korean: true },
-          { code: 0x6E, label: "F19", full: "[1순위] F19 (충돌 0% 빈 키 · AHK: F19)", korean: true },
-          { code: 0x6F, label: "F20", full: "[1순위] F20 (충돌 0% 빈 키 · AHK: F20)", korean: true },
-          { code: 0x70, label: "F21", full: "[1순위] F21 (충돌 0% 빈 키 · AHK: F21)", korean: true },
-          { code: 0x71, label: "F22", full: "[1순위] F22 (충돌 0% 빈 키 · AHK: F22)", korean: true },
-          { code: 0x72, label: "F23", full: "[1순위] F23 (충돌 0% 빈 키 · AHK: F23)", korean: true },
-          { code: 0x73, label: "F24", full: "[1순위] F24 (충돌 0% 빈 키 · AHK: F24)", korean: true },
-          { code: 0x8A, label: "Convert", full: "[2순위] Convert / 변환 (AHK: SC079)" },
-          { code: 0x8B, label: "NonConv", full: "[2순위] NonConvert / 무변환 (AHK: SC07B)" },
-          { code: 0x64, label: "OEM_102", full: "[2순위] OEM_102 (AHK: SC056)" },
-          { code: 0x87, label: "k56/Ro", full: "[2순위] International1 Ro (AHK: SC073)" },
-          { code: 0x88, label: "Kana", full: "[2순위] International2 Kana (AHK: SC070)" },
-          { code: 0x89, label: "Yen", full: "[2순위] International3 Yen (AHK: SC07D)" },
-          { code: 0x32, label: "NonUS#", full: "[2순위] Non-US # (AHK: SC02B)" },
-          { code: 0x67, label: "KP=", full: "[2순위] NumpadEqual (AHK: SC059)" },
-          { code: 0x85, label: "KP,", full: "[2순위] NumpadComma (AHK: SC07E)" },
-          { code: 0x75, label: "Help", full: "[2순위] Help (AHK: Help)" },
-          { code: 0x47, label: "ScrLk", full: "[3순위] ScrollLock 재활용 (AHK: ScrollLock)" },
-          { code: 0x48, label: "Pause", full: "[3순위] Pause 재활용 (AHK: Pause · Ctrl조합 주의)" },
-          { code: 0x65, label: "Apps", full: "[3순위] Context Menu 재활용 (AHK: AppsKey)" },
-          { code: 0x0194, label: "내컴퓨터", full: "[3순위] 내컴퓨터 / App1 (AHK: Launch_App1)", isConsumer: true, alias: "app1 explorer" },
-          { code: 0x0192, label: "계산기", full: "[3순위] 계산기 / App2 (AHK: Launch_App2)", isConsumer: true, alias: "app2 calc" },
-          { code: 0x018A, label: "Mail", full: "[3순위] 이메일 (AHK: Launch_Mail)", isConsumer: true },
-          { code: 0x0183, label: "Media", full: "[3순위] 미디어 플레이어 (AHK: Launch_Media)", isConsumer: true },
-          { code: 0x0221, label: "Search", full: "[3순위] 검색 (AHK: Browser_Search)", isConsumer: true },
-          { code: 0x022A, label: "Favorites", full: "[3순위] 즐겨찾기 (AHK: Browser_Favorites)", isConsumer: true },
-          { code: 0x0223, label: "Home", full: "[3순위] 브라우저 홈 (AHK: Browser_Home)", isConsumer: true },
-          { code: 0x0224, label: "Back", full: "[3순위] 뒤로 (AHK: Browser_Back)", isConsumer: true },
-          { code: 0x0225, label: "Forward", full: "[3순위] 앞으로 (AHK: Browser_Forward)", isConsumer: true },
-          { code: 0x0227, label: "Refresh", full: "[3순위] 새로고침 (AHK: Browser_Refresh)", isConsumer: true },
-          { code: 0x0226, label: "BrStop", full: "[3순위] 브라우저 정지 (AHK: Browser_Stop)", isConsumer: true },
-          { code: 0x00B7, label: "Stop", full: "[3순위] 미디어 정지 (AHK: Media_Stop)", isConsumer: true },
-          { code: 0x00CD, label: "Play/Pause", full: "[3순위] 재생/일시정지 (AHK: Media_Play_Pause)", isConsumer: true },
-          { code: 0x00B5, label: "Next", full: "[3순위] 다음곡 (AHK: Media_Next)", isConsumer: true },
-          { code: 0x00B6, label: "Prev", full: "[3순위] 이전곡 (AHK: Media_Prev)", isConsumer: true },
-          { code: 0x00E2, label: "Mute", full: "[3순위] 음소거 (AHK: Volume_Mute)", isConsumer: true },
-          { code: 0x00E9, label: "VolUp", full: "[3순위] 볼륨+ (AHK: Volume_Up)", isConsumer: true },
-          { code: 0x00EA, label: "VolDown", full: "[3순위] 볼륨- (AHK: Volume_Down)", isConsumer: true }
+          // 1순위: 단독 순수 빈 키 (F13~F24)
+          ...Array.from({ length: 12 }, (_, i) => ({
+            code: 0x68 + i,
+            label: `F${13 + i}`,
+            full: `[1순위] F${13 + i} (충돌 0% 빈 키 · AHK: $F${13 + i}::)`,
+            korean: true
+          })),
+          // 2순위: Shift + F13~F24 조합 (12개)
+          ...Array.from({ length: 12 }, (_, i) => ({
+            code: 0x68 + i,
+            modMask: 0x02,
+            label: `S+F${13 + i}`,
+            full: `[2순위] LShift+F${13 + i} (무충돌 조합 · AHK: <+F${13 + i}::)`
+          })),
+          // 3순위: Ctrl + F13~F24 조합 (12개)
+          ...Array.from({ length: 12 }, (_, i) => ({
+            code: 0x68 + i,
+            modMask: 0x01,
+            label: `C+F${13 + i}`,
+            full: `[3순위] LCtrl+F${13 + i} (무충돌 조합 · AHK: <^F${13 + i}::)`
+          })),
+          // 4순위: Alt + F13~F24 조합 (12개)
+          ...Array.from({ length: 12 }, (_, i) => ({
+            code: 0x68 + i,
+            modMask: 0x04,
+            label: `A+F${13 + i}`,
+            full: `[4순위] LAlt+F${13 + i} (무충돌 조합 · AHK: <!F${13 + i}::)`
+          })),
+          // 5순위: 한국어 Windows 비사용 국제/특수키 (13개)
+          { code: 0x8A, label: "Convert", full: "[5순위] Convert / 변환 (AHK: $SC079::)" },
+          { code: 0x8B, label: "NonConv", full: "[5순위] NonConvert / 무변환 (AHK: $SC07B::)" },
+          { code: 0x64, label: "OEM_102", full: "[5순위] OEM_102 (AHK: $SC056::)" },
+          { code: 0x87, label: "k56/Ro", full: "[5순위] International1 Ro (AHK: $SC073::)" },
+          { code: 0x88, label: "Kana", full: "[5순위] International2 Kana (AHK: $SC070::)" },
+          { code: 0x89, label: "Yen", full: "[5순위] International3 Yen (AHK: $SC07D::)" },
+          { code: 0x32, label: "NonUS#", full: "[5순위] Non-US # (AHK: $SC02B::)" },
+          { code: 0x67, label: "KP=", full: "[5순위] NumpadEqual (AHK: $SC059::)" },
+          { code: 0x85, label: "KP,", full: "[5순위] NumpadComma (AHK: $SC07E::)" },
+          { code: 0x75, label: "Help", full: "[5순위] Help (AHK: $Help::)" },
+          { code: 0x92, label: "LANG3", full: "[5순위] LANG3 Katakana (실기 테스트 권장)" },
+          { code: 0x93, label: "LANG4", full: "[5순위] LANG4 Hiragana (실기 테스트 권장)" },
+          { code: 0x94, label: "LANG5", full: "[5순위] LANG5 전각/반각 (실기 테스트 권장)" },
+          // 6순위: 여분 표준 키 (3개)
+          { code: 0x47, label: "ScrLk", full: "[6순위] ScrollLock 재활용 (AHK: $ScrollLock::)" },
+          { code: 0x48, label: "Pause", full: "[6순위] Pause 재활용 (AHK: $Pause:: · Ctrl조합 주의)" },
+          { code: 0x65, label: "Apps", full: "[6순위] Context Menu 재활용 (AHK: $AppsKey::)" }
         ]
       },
       {
@@ -2692,7 +2700,7 @@
       dom.rawByteGrid.appendChild(byteFrag);
     }
 
-    function applyHidItemToSelected(code, isConsumer = false) {
+    function applyHidItemToSelected(code, isConsumer = false, explicitModMask = null) {
       if (!state.bcfData) {
         showToast("먼저 Profile1.bcf 파일을 불러와주세요.", "warn");
         return;
@@ -2708,7 +2716,7 @@
           renderAll();
         }
       } else {
-        const modMask = state.comboModMask;
+        const modMask = explicitModMask !== null ? explicitModMask : state.comboModMask;
         if (setRawHidOrCombo(keyObj, state.activeLayer, code, modMask)) {
           const label = HID_SHORT_LABELS[code] || (EXTRA_HID_07[code] ? EXTRA_HID_07[code][0] : `0x${hex2(code)}`);
           if (modMask !== 0) {
@@ -3026,12 +3034,14 @@
         btn.type = "button";
         let cls = "hid-btn";
         if (item.korean) cls += " korean-btn";
+        if (item.modMask) cls += " combo-preset-btn";
         if (item.itemType === "consumer") cls += " media-btn";
         if (item.itemType === "fn1_preset") cls += " fn1-preset-btn";
 
         const isCurrent = slot && (
           (item.itemType === "consumer" && slot.mode === "consumer" && slot.code === item.code) ||
-          (item.itemType === "hid" && (slot.mode === "raw_hid" || slot.mode === "combo") && slot.code === item.code) ||
+          (item.itemType === "hid" && item.modMask && slot.mode === "combo" && slot.code === item.code && slot.modMask === item.modMask) ||
+          (item.itemType === "hid" && !item.modMask && (slot.mode === "raw_hid" || slot.mode === "combo") && slot.code === item.code) ||
           (item.itemType === "fn1_preset" && slot.bytes.slice(0, 12).map(b => hex2(b)).join("") === item.sig)
         );
         if (isCurrent) cls += " active-code";
@@ -3048,9 +3058,10 @@
           btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">${codeTxt}</span>`;
           btn.addEventListener("click", () => applyHidItemToSelected(item.code, true));
         } else {
-          btn.title = `${item.full} (0x${hex2(item.code)})`;
-          btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">0x${hex2(item.code)}</span>`;
-          btn.addEventListener("click", () => applyHidItemToSelected(item.code, false));
+          const hexTxt = item.modMask ? `${hex2(item.modMask)}+${hex2(item.code)}` : `0x${hex2(item.code)}`;
+          btn.title = `${item.full} (0x${hex2(item.code)}${item.modMask ? `, Mod 0x${hex2(item.modMask)}` : ""})`;
+          btn.innerHTML = `<span class="hb-lbl">${item.label}</span><span class="hb-hex">${hexTxt}</span>`;
+          btn.addEventListener("click", () => applyHidItemToSelected(item.code, false, item.modMask || null));
         }
         frag.appendChild(btn);
       }
