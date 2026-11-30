@@ -1547,6 +1547,42 @@
         ]
       },
       {
+        id: "fn2_ahk",
+        label: "FN2·AHK 추천",
+        type: "mixed",
+        items: [
+          { code: 0x68, label: "F13", full: "[1순위] F13 (충돌 0% 빈 키 · AHK: F13)", korean: true },
+          { code: 0x69, label: "F14", full: "[1순위] F14 (충돌 0% 빈 키 · AHK: F14)", korean: true },
+          { code: 0x6A, label: "F15", full: "[1순위] F15 (충돌 0% 빈 키 · AHK: F15)", korean: true },
+          { code: 0x6B, label: "F16", full: "[1순위] F16 (충돌 0% 빈 키 · AHK: F16)", korean: true },
+          { code: 0x6C, label: "F17", full: "[1순위] F17 (충돌 0% 빈 키 · AHK: F17)", korean: true },
+          { code: 0x6D, label: "F18", full: "[1순위] F18 (충돌 0% 빈 키 · AHK: F18)", korean: true },
+          { code: 0x6E, label: "F19", full: "[1순위] F19 (충돌 0% 빈 키 · AHK: F19)", korean: true },
+          { code: 0x6F, label: "F20", full: "[1순위] F20 (충돌 0% 빈 키 · AHK: F20)", korean: true },
+          { code: 0x70, label: "F21", full: "[1순위] F21 (충돌 0% 빈 키 · AHK: F21)", korean: true },
+          { code: 0x71, label: "F22", full: "[1순위] F22 (충돌 0% 빈 키 · AHK: F22)", korean: true },
+          { code: 0x72, label: "F23", full: "[1순위] F23 (충돌 0% 빈 키 · AHK: F23)", korean: true },
+          { code: 0x73, label: "F24", full: "[1순위] F24 (충돌 0% 빈 키 · AHK: F24)", korean: true },
+          { code: 0x8A, label: "Convert", full: "[2순위] Convert / 변환 (AHK: SC079)" },
+          { code: 0x8B, label: "NonConv", full: "[2순위] NonConvert / 무변환 (AHK: SC07B)" },
+          { code: 0x64, label: "OEM_102", full: "[2순위] OEM_102 (AHK: SC056)" },
+          { code: 0x87, label: "k56/Ro", full: "[2순위] International1 Ro (AHK: SC073)" },
+          { code: 0x88, label: "Kana", full: "[2순위] International2 Kana (AHK: SC070)" },
+          { code: 0x89, label: "Yen", full: "[2순위] International3 Yen (AHK: SC07D)" },
+          { code: 0x0194, label: "App1", full: "[3순위] 내컴퓨터 / App1 (AHK: Launch_App1)", isConsumer: true },
+          { code: 0x0192, label: "App2", full: "[3순위] 계산기 / App2 (AHK: Launch_App2)", isConsumer: true },
+          { code: 0x018A, label: "Mail", full: "[3순위] 이메일 (AHK: Launch_Mail)", isConsumer: true },
+          { code: 0x0183, label: "Media", full: "[3순위] 미디어 플레이어 (AHK: Launch_Media)", isConsumer: true },
+          { code: 0x0221, label: "Search", full: "[3순위] 검색 (AHK: Browser_Search)", isConsumer: true },
+          { code: 0x022A, label: "Favorites", full: "[3순위] 즐겨찾기 (AHK: Browser_Favorites)", isConsumer: true },
+          { code: 0x0223, label: "Home", full: "[3순위] 브라우저 홈 (AHK: Browser_Home)", isConsumer: true },
+          { code: 0x0224, label: "Back", full: "[3순위] 뒤로 (AHK: Browser_Back)", isConsumer: true },
+          { code: 0x0225, label: "Forward", full: "[3순위] 앞으로 (AHK: Browser_Forward)", isConsumer: true },
+          { code: 0x0227, label: "Refresh", full: "[3순위] 새로고침 (AHK: Browser_Refresh)", isConsumer: true },
+          { code: 0x0226, label: "BrStop", full: "[3순위] 브라우저 정지 (AHK: Browser_Stop)", isConsumer: true }
+        ]
+      },
+      {
         id: "media",
         label: "미디어·앱·시스템",
         type: "consumer",
@@ -2979,7 +3015,10 @@
         dom.catalogCountHint.textContent = `검색 결과 ${itemsToRender.length}개`;
       } else {
         const cat = HID_CATEGORIES.find(c => c.id === state.activeCategory) || HID_CATEGORIES[0];
-        itemsToRender = cat.items.map(item => ({ ...item, itemType: cat.type }));
+        itemsToRender = cat.items.map(item => ({
+          ...item,
+          itemType: cat.type === "mixed" ? (item.isConsumer ? "consumer" : "hid") : cat.type
+        }));
         dom.catalogCountHint.textContent = `${cat.label} (${itemsToRender.length}개)`;
       }
 
