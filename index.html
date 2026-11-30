@@ -1586,63 +1586,39 @@
           { code: 0x0224, label: "Back", full: "[3순위] 뒤로 (AHK: Browser_Back)", isConsumer: true },
           { code: 0x0225, label: "Forward", full: "[3순위] 앞으로 (AHK: Browser_Forward)", isConsumer: true },
           { code: 0x0227, label: "Refresh", full: "[3순위] 새로고침 (AHK: Browser_Refresh)", isConsumer: true },
-          { code: 0x0226, label: "BrStop", full: "[3순위] 브라우저 정지 (AHK: Browser_Stop)", isConsumer: true }
+          { code: 0x0226, label: "BrStop", full: "[3순위] 브라우저 정지 (AHK: Browser_Stop)", isConsumer: true },
+          { code: 0x00B7, label: "Stop", full: "[3순위] 미디어 정지 (AHK: Media_Stop)", isConsumer: true },
+          { code: 0x00CD, label: "Play/Pause", full: "[3순위] 재생/일시정지 (AHK: Media_Play_Pause)", isConsumer: true },
+          { code: 0x00B5, label: "Next", full: "[3순위] 다음곡 (AHK: Media_Next)", isConsumer: true },
+          { code: 0x00B6, label: "Prev", full: "[3순위] 이전곡 (AHK: Media_Prev)", isConsumer: true },
+          { code: 0x00E2, label: "Mute", full: "[3순위] 음소거 (AHK: Volume_Mute)", isConsumer: true },
+          { code: 0x00E9, label: "VolUp", full: "[3순위] 볼륨+ (AHK: Volume_Up)", isConsumer: true },
+          { code: 0x00EA, label: "VolDown", full: "[3순위] 볼륨- (AHK: Volume_Down)", isConsumer: true }
         ]
       },
       {
         id: "media",
-        label: "미디어·앱·시스템",
+        label: "미디어·앱",
         type: "consumer",
         items: [
-          { code: 0x00E9, label: "VolUp", full: "볼륨 올리기 (VolUp / 0x00E9)", alias: "볼륨+ vol volume up" },
-          { code: 0x00EA, label: "VolDown", full: "볼륨 내리기 (VolDown / 0x00EA)", alias: "볼륨- vol volume down" },
-          { code: 0x00E2, label: "Mute", full: "음소거 (Mute / 0x00E2)", alias: "음소거 mute vol" },
-          { code: 0x00CD, label: "Play/Pause", full: "재생/일시정지 (Play/Pause / 0x00CD)", alias: "재생 정지 일시정지 play pause media" },
-          { code: 0x00B5, label: "Next", full: "다음 트랙 (Next / 0x00B5)", alias: "다음곡 next track" },
-          { code: 0x00B6, label: "Prev", full: "이전 트랙 (Prev / 0x00B6)", alias: "이전곡 prev previous track" },
-          { code: 0x00B7, label: "Stop", full: "재생 정지 (Stop / 0x00B7)", alias: "정지 stop media" },
-          { code: 0x00B3, label: "빨리감기", full: "빨리감기 (Fast Forward / 0x00B3)", alias: "fast forward ff" },
-          { code: 0x00B4, label: "되감기", full: "되감기 (Rewind / 0x00B4)", alias: "rewind rw" },
-          { code: 0x00B2, label: "녹음/녹화", full: "녹음/녹화 (Record / 0x00B2)", alias: "record rec" },
-          { code: 0x00B8, label: "Eject", full: "꺼내기 (Eject / 0x00B8)", alias: "꺼내기 eject" },
-          { code: 0x006F, label: "밝기+", full: "화면 밝기 증가 (Brightness+ / 0x006F)", alias: "bright brightness" },
-          { code: 0x0070, label: "밝기-", full: "화면 밝기 감소 (Brightness- / 0x0070)", alias: "bright brightness" },
-          { code: 0x00CF, label: "음성명령", full: "음성 명령 (Voice Command / 0x00CF)", alias: "voice command dictation" },
-          { code: 0x0032, label: "절전", full: "절전 모드 (Sleep / 0x0032)", alias: "sleep power" },
-          { code: 0x019E, label: "화면잠금", full: "화면 잠금 (Lock / Screensaver / 0x019E)", alias: "lock screen screensaver" },
-          { code: 0x018A, label: "Mail", full: "이메일 (Mail / 0x018A)", alias: "이메일 mail email" },
-          { code: 0x0183, label: "Media", full: "미디어 플레이어 (Media / 0x0183)", alias: "플레이어 media player select" },
-          { code: 0x0194, label: "내컴퓨터", full: "내 컴퓨터 / 탐색기 (App1 / 0x0194)", alias: "app1 explorer my computer pc file" },
-          { code: 0x0192, label: "계산기", full: "계산기 (App2 / 0x0192)", alias: "app2 calc calculator" },
-          { code: 0x0196, label: "웹브라우저", full: "웹 브라우저 실행 (AL Internet Browser / 0x0196)", alias: "browser internet web" },
-          { code: 0x019F, label: "설정/제어", full: "설정 / 제어판 (AL Control Panel / 0x019F)", alias: "settings control panel" },
-          { code: 0x018F, label: "작업관리", full: "작업 관리자 (AL Task Manager / 0x018F)", alias: "task manager" },
-          { code: 0x018E, label: "캘린더", full: "캘린더 (AL Calendar / 0x018E)", alias: "calendar schedule" },
-          { code: 0x018D, label: "연락처", full: "연락처 (AL Contacts / 0x018D)", alias: "contacts address book" },
-          { code: 0x01B4, label: "파일탐색", full: "파일 탐색기 (AL File Browser / 0x01B4)", alias: "file browser explorer" },
-          { code: 0x01A7, label: "문서폴더", full: "내 문서 (AL Documents / 0x01A7)", alias: "documents folder" },
-          { code: 0x0224, label: "Back", full: "브라우저 뒤로 (Back / 0x0224)", alias: "뒤로 browser back" },
-          { code: 0x0225, label: "Forward", full: "브라우저 앞으로 (Forward / 0x0225)", alias: "앞으로 browser forward" },
-          { code: 0x0227, label: "Refresh", full: "브라우저 새로고침 (Refresh / 0x0227)", alias: "새로고침 browser refresh" },
-          { code: 0x0226, label: "BrStop", full: "브라우저 정지 (Browser Stop / 0x0226)", alias: "브라우저정지 stop browser" },
-          { code: 0x0221, label: "Search", full: "브라우저 검색 (Search / 0x0221)", alias: "검색 browser search" },
-          { code: 0x022A, label: "Favorites", full: "즐겨찾기 (Favorites / 0x022A)", alias: "즐겨찾기 favorites bookmarks browser" },
-          { code: 0x0223, label: "Home", full: "브라우저 홈 (Home / 0x0223)", alias: "홈 browser home web" },
-          { code: 0x022D, label: "확대", full: "화면 확대 (Zoom In / 0x022D)", alias: "zoom in" },
-          { code: 0x022E, label: "축소", full: "화면 축소 (Zoom Out / 0x022E)", alias: "zoom out" },
-          { code: 0x022F, label: "원래크기", full: "확대 초기화 (Zoom Reset / 0x022F)", alias: "zoom reset" },
-          { code: 0x0201, label: "새문서", full: "새 문서 (AC New / 0x0201)", alias: "new file" },
-          { code: 0x0202, label: "열기", full: "열기 (AC Open / 0x0202)", alias: "open file" },
-          { code: 0x0203, label: "닫기", full: "닫기 (AC Close / 0x0203)", alias: "close" },
-          { code: 0x0207, label: "저장", full: "저장 (AC Save / 0x0207)", alias: "save" },
-          { code: 0x0208, label: "인쇄", full: "인쇄 (AC Print / 0x0208)", alias: "print" },
-          { code: 0x021A, label: "실행취소", full: "실행 취소 (AC Undo / 0x021A)", alias: "undo" },
-          { code: 0x0279, label: "다시실행", full: "다시 실행 (AC Redo / 0x0279)", alias: "redo repeat" },
-          { code: 0x021B, label: "복사", full: "복사 (AC Copy / 0x021B)", alias: "copy" },
-          { code: 0x021C, label: "잘라내기", full: "잘라내기 (AC Cut / 0x021C)", alias: "cut" },
-          { code: 0x021D, label: "붙여넣기", full: "붙여넣기 (AC Paste / 0x021D)", alias: "paste" },
-          { code: 0x021E, label: "모두선택", full: "모두 선택 (AC Select All / 0x021E)", alias: "select all" },
-          { code: 0x021F, label: "찾기", full: "찾기 (AC Find / 0x021F)", alias: "find" }
+          { code: 0x00E9, label: "VolUp", full: "볼륨 올리기 (VolUp / AHK: Volume_Up / 0x00E9)", alias: "볼륨+ vol volume up" },
+          { code: 0x00EA, label: "VolDown", full: "볼륨 내리기 (VolDown / AHK: Volume_Down / 0x00EA)", alias: "볼륨- vol volume down" },
+          { code: 0x00E2, label: "Mute", full: "음소거 (Mute / AHK: Volume_Mute / 0x00E2)", alias: "음소거 mute vol" },
+          { code: 0x00CD, label: "Play/Pause", full: "재생/일시정지 (Play/Pause / AHK: Media_Play_Pause / 0x00CD)", alias: "재생 정지 일시정지 play pause media" },
+          { code: 0x00B5, label: "Next", full: "다음 트랙 (Next / AHK: Media_Next / 0x00B5)", alias: "다음곡 next track" },
+          { code: 0x00B6, label: "Prev", full: "이전 트랙 (Prev / AHK: Media_Prev / 0x00B6)", alias: "이전곡 prev previous track" },
+          { code: 0x00B7, label: "Stop", full: "재생 정지 (Stop / AHK: Media_Stop / 0x00B7)", alias: "정지 stop media" },
+          { code: 0x018A, label: "Mail", full: "이메일 (Mail / AHK: Launch_Mail / 0x018A)", alias: "이메일 mail email" },
+          { code: 0x0183, label: "Media", full: "미디어 플레이어 (Media / AHK: Launch_Media / 0x0183)", alias: "플레이어 media player select" },
+          { code: 0x0194, label: "내컴퓨터", full: "내 컴퓨터 / 탐색기 (App1 / AHK: Launch_App1 / 0x0194)", alias: "app1 explorer my computer pc file" },
+          { code: 0x0192, label: "계산기", full: "계산기 (App2 / AHK: Launch_App2 / 0x0192)", alias: "app2 calc calculator" },
+          { code: 0x0224, label: "Back", full: "브라우저 뒤로 (Back / AHK: Browser_Back / 0x0224)", alias: "뒤로 browser back" },
+          { code: 0x0225, label: "Forward", full: "브라우저 앞으로 (Forward / AHK: Browser_Forward / 0x0225)", alias: "앞으로 browser forward" },
+          { code: 0x0227, label: "Refresh", full: "브라우저 새로고침 (Refresh / AHK: Browser_Refresh / 0x0227)", alias: "새로고침 browser refresh" },
+          { code: 0x0226, label: "BrStop", full: "브라우저 정지 (BrStop / AHK: Browser_Stop / 0x0226)", alias: "브라우저정지 stop browser" },
+          { code: 0x0221, label: "Search", full: "브라우저 검색 (Search / AHK: Browser_Search / 0x0221)", alias: "검색 browser search" },
+          { code: 0x022A, label: "Favorites", full: "즐겨찾기 (Favorites / AHK: Browser_Favorites / 0x022A)", alias: "즐겨찾기 favorites bookmarks browser" },
+          { code: 0x0223, label: "Home", full: "브라우저 홈 (Home / AHK: Browser_Home / 0x0223)", alias: "홈 browser home web" }
         ]
       },
       {
@@ -1834,6 +1810,11 @@
         }
       }
     }
+    // Keep FN1 hardware brightness decoder labels even though removed from AHK hotkey picker
+    CONSUMER_SHORT_LABELS[0x006F] = "밝기+";
+    CONSUMER_FULL_NAMES[0x006F] = "화면 밝기 증가 (Brightness+ / 0x006F)";
+    CONSUMER_SHORT_LABELS[0x0070] = "밝기-";
+    CONSUMER_FULL_NAMES[0x0070] = "화면 밝기 감소 (Brightness- / 0x0070)";
 
     // Extra standard USB HID Usage Page 0x07 names for 0x00..0xFF completeness
     const EXTRA_HID_07 = {
