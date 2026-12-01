@@ -1819,10 +1819,10 @@
       }
     }
     // Keep FN1 hardware brightness decoder labels even though removed from AHK hotkey picker
-    CONSUMER_SHORT_LABELS[0x006F] = "밝기+";
-    CONSUMER_FULL_NAMES[0x006F] = "화면 밝기 증가 (Brightness+ / 0x006F)";
-    CONSUMER_SHORT_LABELS[0x0070] = "밝기-";
-    CONSUMER_FULL_NAMES[0x0070] = "화면 밝기 감소 (Brightness- / 0x0070)";
+    CONSUMER_SHORT_LABELS[0x006F] = "화면밝기+";
+    CONSUMER_FULL_NAMES[0x006F] = "화면 밝기 증가 (0x006F)";
+    CONSUMER_SHORT_LABELS[0x0070] = "화면밝기-";
+    CONSUMER_FULL_NAMES[0x0070] = "화면 밝기 감소 (0x0070)";
 
     // Extra standard USB HID Usage Page 0x07 names for 0x00..0xFF completeness
     const EXTRA_HID_07 = {
@@ -2215,8 +2215,7 @@
       0x06: { short: "BT 2",    full: "BT 2 (블루투스 2)" },
       0x07: { short: "BT 3",    full: "BT 3 (블루투스 3)" },
       0x08: { short: "2.4G",    full: "2.4G 모드" },
-      0x0A: { short: "배터리",  full: "배터리 잔량 확인" },
-      0x0C: { short: "측면LED", full: "측면 LED 모드" },
+      0x0C: { short: "배터리",  full: "배터리 잔량 표시" },
       0x18: { short: "Win",     full: "Windows 모드" },
       0x19: { short: "Android", full: "Android 모드" },
       0x1A: { short: "Mac",     full: "Mac 모드" },
@@ -2224,27 +2223,36 @@
     };
 
     const LED_SYS_BY_KEY = {
-      Insert: { badge: "LED효과",   full: "메인 백라이트 효과 변경" },
-      Delete: { badge: "LED색상",   full: "백라이트 단색/RGB 색상 변경" },
-      Up:     { badge: "밝기↑",     full: "메인 백라이트 밝기 증가" },
-      Down:   { badge: "밝기↓",     full: "메인 백라이트 밝기 감소" },
-      Left:   { badge: "속도↓",     full: "LED 애니메이션 전환 속도 느리게" },
-      Right:  { badge: "속도↑",     full: "LED 애니메이션 전환 속도 빠르게" },
-      F5:     { badge: "화면밝기↓", full: "모니터/노트북 화면 밝기 감소" },
-      F6:     { badge: "화면밝기↑", full: "모니터/노트북 화면 밝기 증가" },
-      LShift: { badge: "조명모드",  full: "조명 효과 모드 전환" },
-      RShift: { badge: "측면모드",  full: "측면 LED 모드 전환" },
-      LCtrl:  { badge: "측면색상",  full: "측면 RGB 라이트 바 색상 변경" },
-      RCtrl:  { badge: "측면효과",  full: "측면 RGB 라이트 바 효과 모드 전환" },
-      Z:      { badge: "측면전원",  full: "측면 RGB 라이트 바 켜기/끄기" },
-      RAlt:   { badge: "LED전원",   full: "전체 백라이트 LED 켜기/끄기" },
-      "/":    { badge: "LED초기화", full: "조명 설정 기본값 초기화" }
+      Backspace: { badge: "LED전원",      full: "메인 백라이트 LED 켜기/끄기 (ON/OFF)" },
+      Insert:    { badge: "LED효과",      full: "메인 백라이트 효과 변경" },
+      Delete:    { badge: "LED색상",      full: "백라이트 단색/RGB 색상 변경" },
+      Up:        { badge: "밝기↑",        full: "메인 백라이트 밝기 증가" },
+      Down:      { badge: "밝기↓",        full: "메인 백라이트 밝기 감소" },
+      Left:      { badge: "속도↓",        full: "LED 애니메이션 전환 속도 느리게" },
+      Right:     { badge: "속도↑",        full: "LED 애니메이션 전환 속도 빠르게" },
+      F5:        { badge: "백라이트-",    full: "메인 백라이트 밝기 감소" },
+      F6:        { badge: "백라이트+",    full: "메인 백라이트 밝기 증가" },
+      LShift:    { badge: "엠비언트모드", full: "엠비언트 바 조명 효과 모드 전환" },
+      RShift:    { badge: "측면모드",     full: "측면 LED 모드 전환" },
+      RCtrl:     { badge: "사이드속도",   full: "사이드 라이트 속도 조절" },
+      Z:         { badge: "엠비언트색상", full: "엠비언트 바 색상 변경" },
+      RAlt:      { badge: "사이드밝기",   full: "사이드 라이트 밝기 조절" },
+      "/":       { badge: "사이드색상",   full: "사이드 라이트 색상 변경" }
     };
 
     function resolveLedSys08(slot, keyObj) {
       const b08 = slot.bytes[0x08];
       const b09 = slot.bytes[0x09];
       const b0a = slot.bytes[0x0A];
+
+      // LCtrl on FN1 has no side-color function -> show as unassigned/default (preserve raw bytes)
+      if (keyObj && keyObj.label === "LCtrl") {
+        return {
+          badge: "",
+          isUnassigned: true,
+          full: "기본 키 / 미할당 (원본 슬롯 바이트 보존)"
+        };
+      }
 
       // 1. Key-position mapping (matches AULA F87 PRO physical manual directly)
       if (keyObj && LED_SYS_BY_KEY[keyObj.label]) {
@@ -2802,6 +2810,23 @@
       }
 
       if (slot.mode === "combo") {
+        // FN1 F3 (0x04+0x2B) & F4 (0x04+0x29): show Windows standard labels Win+Tab / Win+E
+        if (layer === "fn1" && !isSlotModified(keyObj, "fn1")) {
+          if (keyObj.label === "F3" && slot.modMask === 0x04 && slot.code === 0x2B) {
+            return {
+              cls: "is-combo has-badge",
+              badge: "Win+Tab",
+              title: `${keyObj.label} (${keyObj.id}) · Win+Tab (작업 보기 · Windows 기준 / Mac·iOS 모드 시 별도 동작)`
+            };
+          }
+          if (keyObj.label === "F4" && slot.modMask === 0x04 && slot.code === 0x29) {
+            return {
+              cls: "is-combo has-badge",
+              badge: "Win+E",
+              title: `${keyObj.label} (${keyObj.id}) · Win+E (파일 탐색기 · Windows 기준 / Mac·iOS 모드 시 별도 동작)`
+            };
+          }
+        }
         const modShort = formatModMask(slot.modMask, true);
         const modFull = formatModMask(slot.modMask, false);
         const keyLbl = HID_SHORT_LABELS[slot.code] || (EXTRA_HID_07[slot.code] ? EXTRA_HID_07[slot.code][0] : `0x${hex2(slot.code)}`);
@@ -2851,6 +2876,21 @@
       }
 
       if (slot.mode === "fw_special") {
+        // G on FN1 (0x0A): remove misassigned battery label -> show as unassigned/default
+        if (layer === "fn1" && keyObj.label === "G" && slot.code === 0x0A) {
+          return {
+            cls: "",
+            badge: "",
+            title: `${keyObj.label} (${keyObj.id}) · 기본 키 / 미할당 (원본 슬롯 보존)`
+          };
+        }
+        if (layer === "fn1" && keyObj.label === "Backspace") {
+          return {
+            cls: "is-other has-badge",
+            badge: "LED전원",
+            title: `${keyObj.label} (${keyObj.id}) · 메인 백라이트 LED 켜기/끄기 (ON/OFF)`
+          };
+        }
         const fw = FW_SPECIAL_07[slot.code];
         const badge = fw ? fw.short : `FW:0x${hex2(slot.code)}`;
         const desc = fw ? fw.full : `FW 특수(0x${hex2(slot.code)})`;
@@ -2863,6 +2903,13 @@
 
       if (slot.mode === "led_sys") {
         const led = resolveLedSys08(slot, keyObj);
+        if (led.isUnassigned) {
+          return {
+            cls: "",
+            badge: "",
+            title: `${keyObj.label} (${keyObj.id}) · ${led.full}`
+          };
+        }
         return {
           cls: "is-other has-badge",
           badge: led.badge,
